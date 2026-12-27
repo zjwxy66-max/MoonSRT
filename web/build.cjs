@@ -1,7 +1,7 @@
 // Build a single self-contained HTML file without bundlers or network access.
 const fs = require('node:fs');
 const path = require('node:path');
-const read = name => fs.readFileSync(path.join(__dirname, name), 'utf8').replace(/^\uFEFF/, '');
+const read = name => fs.readFileSync(path.join(__dirname, name), 'utf8').replace(/^\uFEFF/, '').replace(/\r\n/g, '\n');
 function build() {
   const compiled = read('../dist/engine.mjs');
   const exportsLine = /\bexport\s*\{\s*([\w$]+)\s+as\s+transform,\s*([\w$]+)\s+as\s+scan\s*\}\s*;?\s*$/;

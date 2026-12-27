@@ -4,3 +4,7 @@
 *.srt -text
 dist/engine.mjs linguist-generated=true
 pkg.generated.mbti linguist-generated=true
+*.cjs text eol=lf
+*.html text eol=lf
+*.css text eol=lf
+dist/MoonSRT-offline.html linguist-generated=true
