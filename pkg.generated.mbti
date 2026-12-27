@@ -8,6 +8,8 @@ import {
 // Values
 pub const LAST_MS : Int32 = 359999999
 
+pub fn audit(String, min_duration_ms? : Int32, gap_ms? : Int32) -> Audit
+
 pub fn format_time(Int32) -> String?
 
 pub fn parse_time(StringView) -> Int32?
@@ -23,6 +25,13 @@ pub fn transform(String, Int32, Int32, Int32, Int32) -> String
 // Errors
 
 // Types and methods
+#derive(@json.ToJson)
+pub(all) struct Audit {
+  total : Int32
+  issues : Array[Issue]
+  findings : Array[Finding]
+}
+
 #derive(@json.ToJson)
 pub(all) struct Cue {
   line : Int32
@@ -42,6 +51,14 @@ pub(all) struct Edit {
   after_start : Int32
   after_end : Int32
   reasons : Array[String]
+}
+
+#derive(@json.ToJson)
+pub(all) struct Finding {
+  line : Int32
+  code : String
+  related_line : Int32
+  amount_ms : Int32
 }
 
 #derive(@json.ToJson)
