@@ -1,0 +1,37 @@
+# Rebuildable local output and dependencies
+_build/
+target/
+.mooncakes/
+.moon/
+coverage/
+node_modules/
+*.map
+*.log
+*.tmp
+*.bak
+*.zip
+*.exe
+*.wasm
+*.dll
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+.env
+.env.*
+*.key
+*.pem
+
+# Real subtitle files and private working data never belong in source control.
+*.srt
+*.vtt
+*.ass
+*.ssa
+*.mp4
+*.wav
+*.mp3
+*.mov
+*.mkv
+private/
+local/
+!examples/*.srt
