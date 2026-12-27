@@ -1,0 +1,72 @@
+// Generated file, DON'T EDIT IT
+package "local/moonsrt"
+
+import {
+  "moonbitlang/core/json",
+}
+
+// Values
+pub const LAST_MS : Int32 = 359999999
+
+pub fn format_time(Int32) -> String?
+
+pub fn parse_time(StringView) -> Int32?
+
+pub fn repair(String, min_duration_ms? : Int32, gap_ms? : Int32, shift_ms? : Int32, max_drift_ms? : Int32) -> Report
+
+pub fn scan(String) -> Scan
+
+pub fn scan_json(String) -> String
+
+pub fn transform(String, Int32, Int32, Int32, Int32) -> String
+
+// Errors
+
+// Types and methods
+#derive(@json.ToJson)
+pub(all) struct Cue {
+  line : Int32
+  id : String
+  start_ms : Int32
+  end_ms : Int32
+  start_at : Int32
+  end_at : Int32
+}
+
+#derive(@json.ToJson)
+pub(all) struct Edit {
+  line : Int32
+  id : String
+  before_start : Int32
+  before_end : Int32
+  after_start : Int32
+  after_end : Int32
+  reasons : Array[String]
+}
+
+#derive(@json.ToJson)
+pub(all) struct Issue {
+  line : Int32
+  code : String
+}
+
+#derive(@json.ToJson)
+pub(all) struct Report {
+  ok : Bool
+  output : String
+  total : Int32
+  changed : Int32
+  max_drift_ms : Int32
+  issues : Array[Issue]
+  edits : Array[Edit]
+}
+
+#derive(@json.ToJson)
+pub(all) struct Scan {
+  cues : Array[Cue]
+  issues : Array[Issue]
+}
+
+// Type aliases
+
+// Traits

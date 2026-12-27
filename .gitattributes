@@ -1,0 +1,6 @@
+*.mbt text eol=lf
+*.mbti text eol=lf
+*.mjs text eol=lf
+*.srt -text
+dist/engine.mjs linguist-generated=true
+pkg.generated.mbti linguist-generated=true

@@ -1,0 +1,5 @@
+import {
+  "local/moonsrt" @srt,
+}
+
+pkgtype(kind: "executable")
