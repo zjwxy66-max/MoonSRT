@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="zh-Hans"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>MoonSRT · 字幕时间轴修复</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><div class="wrap bar">
+<div class="brand"><svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true">
+<rect width="36" height="36" rx="11" fill="#5445da"/><path d="M8 16v5m5-11v16m5-19v22m5-16v11m5-9v5" stroke="white" stroke-linecap="round" stroke-width="2.8"/></svg> MoonSRT</div>
+<div class="privacy"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="3" y="7" width="10" height="7" rx="2"/><path d="M5 7V5a3 3 0 0 1 6 0v2"/></svg>离线处理 · 文件留在本机</div>
+</div></header>
+<main class="wrap">
+<div class="intro"><div><h1>字幕时间轴修复</h1><p>校正倒置、重叠和过短的字幕，保留台词、样式和原始编号。</p></div>
+<div class="actions"><button id="demo">载入示例</button><button id="clear">清空</button></div></div>
+<div class="layout">
+<aside>
+<section class="card">
+<h2>字幕文件</h2>
+<button id="drop"><svg width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 15v4q0 2 2 2h14q2 0 2-2v-4M12 15V3M7 8l5-5 5 5"/></svg><strong>选择或拖入文件</strong><small>UTF-8 · SRT / TXT · ≤ 5 MB</small></button>
+<input type="file" id="file" accept=".txt,.srt" hidden>
+<div class="source"><b id="name"></b><small id="meta"></small></div>
+<button class="wide" id="editor">粘贴或编辑原文</button>
+</section>
+<section class="card"><div class="row"><h2>修复设置</h2><button id="reset" class="flat">恢复默认</button></div>
+<div id="opts">
+<label for="min">最短显示时长<input id="min" type="number" required min="1" max="3600000" value="400" step="1"><small>ms</small></label>
+<label for="gap">最小间隔<input id="gap" type="number" required min="0" max="3600000" value="40" step="1"><small>ms</small></label>
+<label for="shift">整体平移<input id="shift" type="number" required min="-359999999" max="359999999" value="0" step="1"><small>ms</small></label>
+<label for="cap">修复偏移上限<input id="cap" type="number" required min="0" max="359999999" value="2000" step="1"><small>ms</small></label>
+</div>
+<label class="check"><input type="checkbox" id="unlimited">允许超出偏移上限</label>
+<p class="fine">正值延后，负值提前。偏移上限按起止排序和整体平移后的时间计算，超限时停止导出。</p>
+</section>
+</aside>
+<div class="preview card">
+<div class="row"><h2>修复预览</h2><span id="state" role="status" aria-live="polite"></span></div>
+<div id="counts"><div>字幕条数<strong id="total">—</strong></div><div>调整条数<strong id="changed">—</strong></div><div>最大修复偏移<strong id="drift">—</strong></div></div>
+<div id="notice" role="alert" hidden></div>
+<div id="switch"><div class="tabs"><button id="all" aria-pressed="true">全部</button><button id="only" aria-pressed="false">仅看调整</button></div><small id="range"></small></div>
+<div class="head"><span>编号 / 台词</span><span>原时间</span><span>修复后</span></div>
+<div id="list"></div>
+<div id="nav" hidden><button id="prev">上一页</button><span id="page"></span><button id="next">下一页</button></div>
+<div class="foot"><small>每次均基于原文计算，下载时另存副本。</small><div class="actions"><button id="json" disabled>导出报告</button><button class="primary" id="save" disabled>下载修复版 SRT</button></div></div>
+</div>
+</div>
+<footer>MoonSRT<span>由 MoonBit 驱动</span></footer>
+</main>
+<dialog id="edit"><div class="row"><h2>字幕原文</h2><button id="cancel">取消</button></div>
+<p class="fine">请按 SRT 格式粘贴。每条字幕应包含编号、时间和台词，条目之间保留空行。手动修改后换行统一采用原文的首个换行符。</p>
+<textarea id="raw" aria-label="SRT 原文" spellcheck="false" placeholder="1&#10;00:00:01,200 --> 00:00:03,000&#10;在这里粘贴台词"></textarea>
+<div class="row"><small id="editinfo" role="alert"></small><button id="apply" class="primary">应用并预览</button></div></dialog>
+<script type="module" src="app.mjs"></script></body></html>
