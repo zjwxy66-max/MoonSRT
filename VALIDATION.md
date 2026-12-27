@@ -39,6 +39,7 @@ node web/build.cjs
 
 如有可用的 Playwright 和 Chromium，运行 `node web/verify-browser.cjs` 做可选的浏览器回归。可以用环境变量 `BROWSER_PATH` 指向本机的 Chromium。构建和使用网页都不需要安装 Playwright。
 
+- 双轨预览已检查原稿与建议位置的联动、筛选与跨页刷新、重复编号、零时长、时间上界、键盘定位、原文选中，以及检测到错误时清除旧的时间轴。
 - 在断网的 Chromium 中检查了 320 到 1300 像素之间的 9 个视窗宽度，未发出 HTTP 或 HTTPS 请求。测试包含拖入、粘贴修正、错误行定位、翻页、偏移上限、下载独立 SRT 与导出无对白 JSON。
 - 将带 BOM、中英文标记、表情、混合换行、定位参数及两种毫秒分隔符的合成样例作为文件导入。打开编辑器而不改动，取得的修复副本与预期文件逐字节一致。
 - `node web/build.cjs` 将程序源文件的换行统一为 LF。该步骤不读取用户字幕。更新引擎或网页后，运行 `node web/build.cjs dist/MoonSRT-offline.html` 同步随仓库分发的单页。

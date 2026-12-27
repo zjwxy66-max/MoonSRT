@@ -3,23 +3,23 @@ import { scan, transform } from '../dist/engine.mjs';
 const $ = id => document.getElementById(id);
 const sample = `1
 00:00:00,400 --> 00:00:02,100
-倒计时开始
+先别关放映机。
 
 2
 00:00:01,980 --> 00:00:03,420
-三 二 一
+片尾还有几秒。
 
 3
 00:00:04,100 --> 00:00:03,890
-点火
+听。
 
 4
 00:00:05,000 --> 00:00:07,300
-看 那是我们的第一颗卫星
+那声汽笛，是爸的船。
 
 5
 00:00:07,310 --> 00:00:09,650
-它已经进入轨道了
+倒回去，我再听一遍。
 `;
 const flags = { reversed: '起止倒置', short: '过短', gap: '间隔不足', overlap: '重叠', shift: '平移', clamp: '负值归零' };
 const messages = {
@@ -47,7 +47,106 @@ function setState(label, type) {
   $('state').textContent = label;
   $('state').dataset.type = type;
 }
+// The two tracks share a scale. Use the source line, not the cue number, as
+// the selection key so duplicated indices still refer to distinct subtitles.
+let selectedLine = null;
+let visibleRows = [];
+function resetTimeline() {
+  selectedLine = null;
+  visibleRows = [];
+  $('timeline').hidden = true;
+  for (const id of ['original','fixed','ruler']) $(id).replaceChildren();
+  $('readout').textContent = '点选色块定位到对应台词';
+  $('locate').hidden = true;
+}
+const signed = delta => delta === 0 ? '0' : (delta > 0 ? '+' : '−') + Math.abs(delta);
+function pick(line, jump) {
+  const item = visibleRows.find(r => r.cue.line === line);
+  if (!item) return;
+  selectedLine = line;
+  const { cue, edit: e, dialogue } = item;
+  for (const el of document.querySelectorAll('[data-line]')) {
+    const active = Number(el.dataset.line) === line;
+    el.classList.toggle('chosen', active);
+    if (el.matches('button')) el.setAttribute('aria-pressed', String(active));
+  }
+  $('readout').textContent = '#' + cue.id.slice(0,20) + '　' + dialogue.slice(0,96).replace(/\s+/g,' ')
+    + '　·　' + ((e?.after_end ?? cue.end_ms) - (e?.after_start ?? cue.start_ms)) + ' ms';
+  $('locate').hidden = false;
+  if (jump) {
+    const target = document.querySelector('.cue.chosen');
+    if (target) target.scrollIntoView({block:'nearest'});
+  }
+}
+$('locate').onclick = () => { if (selectedLine !== null) edit(selectedLine); };
+function fitScale() {
+  if ($('timeline').hidden) return;
+  // Suppress labels that would be clipped. All clip buttons retain a title
+  // and accessible name, and can be selected from the list on small displays.
+  for (const bar of document.querySelectorAll('.clip')) {
+    bar.classList.toggle('tight', bar.clientWidth < bar.textContent.length * 7 + 3);
+  }
+  let prevRight = -Infinity;
+  const tick = [...$('ruler').children];
+  for (const mark of tick) mark.style.visibility = '';
+  const last = tick.at(-1)?.getBoundingClientRect().left ?? Infinity;
+  for (const mark of tick.slice(0,-1)) {
+    if (getComputedStyle(mark).visibility === 'hidden') continue;
+    const box = mark.getBoundingClientRect();
+    if (box.left < prevRight + 6 || box.right > last - 6) mark.style.visibility = 'hidden';
+    else prevRight = box.right;
+  }
+}
+new ResizeObserver(fitScale).observe($('timeline'));
+function ribbon(view) {
+  resetTimeline();
+  visibleRows = view;
+  if (!view.length) return;
+  $('timeline').hidden = false;
+  const times = view.flatMap(({cue:c, edit:e}) =>
+    [c.start_ms, c.end_ms, e?.after_start ?? c.start_ms, e?.after_end ?? c.end_ms]);
+  const lo = Math.min(...times), hi = Math.max(...times);
+  const desired = Math.max(1,(hi - lo) / 6);
+  const step = [1,2,5,10,20,50,100,200,500,1000,2000,5000,10000,15000,30000,60000,120000,300000,
+    600000,900000,1800000,3600000,7200000,18000000,36000000,72000000].find(n => n >= desired) || 72000000;
+  const start = Math.floor(lo / step) * step;
+  const span = Math.max(step,Math.ceil((hi - start) / step) * step);
+  const pct = v => (v - start) / span * 100 + '%';
+  const ticks = span / step;
+  $('timeline').style.setProperty('--ticks', ticks);
+  for (let i = 0; i <= ticks; i++) {
+    const n = start + step * i;
+    const label = n >= 360000000 ? Math.floor(n / 3600000)+'h' :
+      step >= 1000 ? time(n).slice(0,8) : time(n);
+    const tick = make('span', label, i % 2 ? 'odd' : 'even');
+    tick.style.left = pct(n);
+    $('ruler').append(tick);
+  }
+  for (const [laneName, after] of [['original',false], ['fixed',true]]) {
+    const lane = $(laneName);
+    for (const {cue:c, edit:e, dialogue} of view) {
+      const a = after && e ? e.after_start : c.start_ms;
+      const b = after && e ? e.after_end : c.end_ms;
+      const bar = make('button', c.id.slice(0,16), e ? 'clip changed' : 'clip');
+      bar.dataset.line = c.line;
+      bar.setAttribute('aria-pressed','false');
+      const hint = (after ? '修复后 ' : '原稿 ') + '#' + c.id.slice(0,30)
+        + '　' + time(a) + ' → ' + time(b) + '　' + dialogue.slice(0,128);
+      bar.title = hint;
+      bar.setAttribute('aria-label',hint);
+      // Reversed ranges occupy the interval between their endpoints.
+      // A zero-duration entry is still focusable and appears as a hairline.
+      bar.style.left = pct(Math.min(a,b));
+      bar.style.width = Math.abs(b - a) / span * 100 + '%';
+      bar.addEventListener('click', () => pick(c.line,true));
+      lane.append(bar);
+    }
+  }
+  fitScale();
+}
+
 function empty(message) {
+  resetTimeline();
   $('list').replaceChildren(make('p', message, 'empty'));
   $('range').textContent = '';
   $('nav').hidden = true;
@@ -67,6 +166,14 @@ function showFailure(message, issues = []) {
 }
 function cueNode({ cue, edit: e, dialogue }) {
   const row = make('div', undefined, 'cue');
+  row.dataset.line = cue.line;
+  row.tabIndex = 0;
+  row.setAttribute('aria-label', '第 ' + cue.line + ' 行，按回车编辑原文');
+  row.addEventListener('click', () => { if (!window.getSelection().toString()) pick(cue.line,false); });
+  row.addEventListener('keydown', evt => {
+    if (evt.key === 'Enter') { evt.preventDefault(); pick(cue.line,false); edit(cue.line); }
+    if (evt.key === ' ') { evt.preventDefault(); pick(cue.line,false); }
+  });
   const left = make('div', undefined, 'dialogue');
   const title = make('div', undefined, 'line');
   title.append(make('span', '#' + cue.id));
@@ -80,6 +187,12 @@ function cueNode({ cue, edit: e, dialogue }) {
     col.append(make('i', after ? '修复后' : '原时间'), make('span', time(a)), make('span', time(b)));
     row.append(col);
   }
+  const change = make('div', undefined,'time delta');
+  change.append(make('i', '变化 · ms'));
+  if (e) {
+    change.append(make('span',signed(e.after_start - cue.start_ms)),make('span',signed(e.after_end - cue.end_ms)));
+  } else change.append(make('span','—'));
+  row.append(change);
   return row;
 }
 function render() {
@@ -93,7 +206,9 @@ function render() {
   const start = page * perPage, end = Math.min(start + perPage, view.length);
   document.querySelector('.head').hidden = false;
   $('range').textContent = `${start + 1}–${end} / ${view.length} 条`;
-  $('list').replaceChildren(...view.slice(start, end).map(cueNode));
+  const here = view.slice(start,end);
+  $('list').replaceChildren(...here.map(cueNode));
+  ribbon(here);
   $('nav').hidden = pages < 2;
   $('prev').disabled = page === 0;
   $('next').disabled = page === pages - 1;
@@ -151,7 +266,7 @@ function use(value, name, error = '') {
   fileName = name;
   only = false;
   calculate(error);
-  render();
+  if (!data?.ok) render();
 }
 async function read(files) {
   const ticket = ++revision;
@@ -221,10 +336,14 @@ document.addEventListener('drop', e => {
   $('drop').classList.remove('over');
   if (e.dataTransfer.files.length && !$('edit').open) read(Array.from(e.dataTransfer.files));
 });
-$('demo').onclick = () => use(sample, '发射日记 · 示例.srt');
+$('demo').onclick = () => use(sample, '末班渡轮 · 示例.srt');
 $('clear').onclick = () => use('', '');
 for (const id of ['all', 'only']) $(id).onclick = () => { only = id === 'only'; page = 0; render(); };
-for (const id of ['prev', 'next']) $(id).onclick = () => { page += id === 'prev' ? -1 : 1; render(); };
+for (const id of ['prev', 'next']) $(id).onclick = () => {
+  page += id === 'prev' ? -1 : 1;
+  render();
+  $('timeline').scrollIntoView({block:'nearest'});
+};
 for (const input of [...controls, $('unlimited')]) input.oninput = () => calculate();
 $('reset').onclick = () => {
   for (const input of controls) input.value = input.defaultValue;
@@ -239,4 +358,8 @@ $('json').onclick = () => {
   const { output, ...report } = data;
   save(JSON.stringify(report, null, 2) + '\n', '.report.json', 'application/json;charset=utf-8');
 };
+const mobile = matchMedia('(max-width: 790px)');
+const foldSettings = () => { $('settings').open = !mobile.matches; };
+mobile.addEventListener('change', foldSettings);
+foldSettings();
 $('demo').click();

@@ -30,10 +30,37 @@ async function verify(browser, html) {
   };
   assert.equal(await text('total'),'5');
   assert.equal(await text('changed'),'3');
+  assert.equal(await page.locator('#original .clip').count(),5);
+  assert.equal(await page.locator('#fixed .changed').count(),3);
+  assert.equal(await page.locator('#original .changed').count(),3);
+  await page.locator('#fixed .clip').nth(2).click();
+  assert.equal(await page.locator('.clip.chosen').count(),2);
+  assert.match(await page.locator('.cue.chosen').innerText(),/−210\s+\+400/);
+  assert.match(await text('readout'),/400 ms/);
+  await click('locate');
+  assert.match(await page.locator('#raw').evaluate(x=>x.value.slice(x.selectionStart,x.selectionEnd)), /04,100 --> 00:00:03,890/);
+  await click('cancel');
+  await page.locator('.cue').nth(1).press('Space');
+  assert.match(await text('readout'),/#2/);
   await click('only');
+  assert.equal(await page.locator('#fixed .clip').count(),3);
+  assert.equal(await page.locator('.clip.chosen').count(),0);
   assert.equal(await page.locator('.cue').count(),3);
   await click('clear');
   assert.equal(await on('save'),false);
+  assert.ok(await page.locator('#timeline').isHidden());
+  await upload('4\n00:00:00,000 --> 00:00:00,000\n开场\n\n4\n00:00:00,100 --> 00:00:00,700\n对白');
+  await page.locator('#fixed .clip').last().press('Enter');
+  assert.equal(await page.locator('.cue.chosen').count(),1);
+  assert.match(await page.locator('.cue.chosen').innerText(),/对白/);
+  await page.locator('.cue').first().press('Enter');
+  assert.match(await page.locator('#raw').evaluate(x=>x.value.slice(x.selectionStart,x.selectionEnd)),/00,000 --> 00:00:00,000/);
+  await click('cancel');
+  await upload('5\n99:59:59,000 --> 99:59:59,999\n片尾');
+  assert.ok(await page.locator('#timeline').isVisible());
+  assert.match(await text('ruler'),/100h/);
+  await click('only');
+  assert.ok(await page.locator('#timeline').isHidden());
   const src = '\uFEFF007\r\n00:00:01.000 --> 00:00:00,300 X1:4\r\n甲：<i>🎬</i>\r\n<script>throw 1</script>\r\n\r\n008\n00:00:00,500 --> 00:00:01,200\n乙：好\n';
   const out = src.replace('01.000 --> 00:00:00,300','00.300 --> 00:00:01,000').replace('00,500 --> 00:00:01,200','01,040 --> 00:00:01,740');
   await upload(src);
@@ -52,6 +79,7 @@ async function verify(browser, html) {
   await fill('cap',539);
   assert.equal(await on('save'),false);
   assert.equal(await on('json'),true);
+  assert.equal(await page.locator('.clip').count(),0);
   assert.deepEqual(JSON.parse((await download('json'))[1]).edits,[]);
   await click('unlimited');
   assert.equal(await on('save'),true);
@@ -90,14 +118,24 @@ async function verify(browser, html) {
   await click('next');
   await click('next');
   assert.equal(await page.locator('.cue').count(),1);
+  assert.equal(await page.locator('.clip').count(),2);
+  await page.locator('#fixed .clip').click();
+  assert.match(await text('readout'), /#61/);
   await click('prev');
+  assert.equal(await page.locator('#fixed .clip').count(),30);
   for (const width of [320,360,390,580,600,780,800,980,1300]) {
     await page.setViewportSize({width,height:844});
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), 'overflow at ' + width);
   }
+  await page.setViewportSize({width:390,height:844});
+  if (await page.locator('#reset').isHidden()) await page.locator('#settings summary').click();
+  await click('reset');
+  await click('demo');
+  await page.locator('#fixed .clip').last().click();
+  assert.match(await text('readout'), /#5/);
   assert.deepEqual(errors,[]);
   assert.deepEqual(remote,[]);
-  console.log('Offline Chromium checks passed. Byte-preserving SRT, reports, blocking errors, paste, drop, paging, nine viewport widths, zero network requests.');
+  console.log('Offline Chromium checks passed. Linked tracks, duplicate IDs, keyboard editing, filtering, Byte-preserving SRT, reports, blocking errors, paste, drop, paging, nine viewport widths, zero network requests.');
 }
 (async()=>{
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'moonsrt-web-'));

@@ -10,23 +10,30 @@
 </head>
 <body>
 <header><div class="wrap bar">
-<div class="brand"><svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true">
-<rect width="36" height="36" rx="11" fill="#5445da"/><path d="M8 16v5m5-11v16m5-19v22m5-16v11m5-9v5" stroke="white" stroke-linecap="round" stroke-width="2.8"/></svg> MoonSRT</div>
-<div class="privacy"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="3" y="7" width="10" height="7" rx="2"/><path d="M5 7V5a3 3 0 0 1 6 0v2"/></svg>离线处理 · 文件留在本机</div>
+<div class="brand"><svg width="35" height="32" viewBox="0 0 35 32" aria-hidden="true">
+<path d="M11 4H3v24h8M24 4h8v24h-8" stroke="#8be3d0" stroke-width="3" stroke-linejoin="round" fill="none"/>
+<path d="M8 14h11m2 0h6M8 21h5m2 0h12" stroke="white" stroke-width="3"/></svg>
+MoonSRT</div><h1>字幕时间轴修复</h1>
+<div class="privacy"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="3" y="7" width="10" height="7" rx="2"/><path d="M5 7V5a3 3 0 0 1 6 0v2"/></svg>本机离线处理</div>
 </div></header>
 <main class="wrap">
-<div class="intro"><div><h1>字幕时间轴修复</h1><p>校正倒置、重叠和过短的字幕，保留台词、样式和原始编号。</p></div>
-<div class="actions"><button id="demo">载入示例</button><button id="clear">清空</button></div></div>
+<div class="project">
+<div class="namebox">
+<svg width="30" height="36" viewBox="0 0 32 38" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="1.5" aria-hidden="true"><path d="M3 2h17l9 9v25H3zM20 2v10h9"/><path d="M8 21h16M8 26h11" stroke-width="2.5"/></svg>
+<div><h2 id="name"></h2><small id="meta"></small></div>
+</div>
+<div class="actions"><button id="demo">载入示例</button><button id="clear">清空</button></div>
+</div>
 <div class="layout">
 <aside>
-<section class="card">
-<h2>字幕文件</h2>
-<button id="drop"><svg width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 15v4q0 2 2 2h14q2 0 2-2v-4M12 15V3M7 8l5-5 5 5"/></svg><strong>选择或拖入文件</strong><small>UTF-8 · SRT / TXT · ≤ 5 MB</small></button>
+<section class="inputPanel">
+<h2>导入字幕</h2>
+<button id="drop"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 15v4q0 2 2 2h14q2 0 2-2v-4M12 15V3M7 8l5-5 5 5"/></svg><strong>选择或拖入文件</strong><small>UTF-8 · SRT / TXT · 最大 5 MB</small></button>
 <input type="file" id="file" accept=".txt,.srt" hidden>
-<div class="source"><b id="name"></b><small id="meta"></small></div>
-<button class="wide" id="editor">粘贴或编辑原文</button>
+<button id="editor"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M7 3H2v11h11V9M5 11l1-3 6-6 2 2-6 6Z"/></svg>粘贴或编辑原文</button>
 </section>
-<section class="card"><div class="row"><h2>修复设置</h2><button id="reset" class="flat">恢复默认</button></div>
+<details class="settings" id="settings" open>
+<summary><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M1 5h6m4 0h8M1 15h10m4 0h4"/><circle cx="9" cy="5" r="2.3"/><circle cx="13" cy="15" r="2.3"/></svg>修复设置<svg class="chevron" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m3 6 5 5 5-5"/></svg></summary>
 <div id="opts">
 <label for="min">最短显示时长<input id="min" type="number" required min="1" max="3600000" value="400" step="1"><small>ms</small></label>
 <label for="gap">最小间隔<input id="gap" type="number" required min="0" max="3600000" value="40" step="1"><small>ms</small></label>
@@ -34,21 +41,30 @@
 <label for="cap">修复偏移上限<input id="cap" type="number" required min="0" max="359999999" value="2000" step="1"><small>ms</small></label>
 </div>
 <label class="check"><input type="checkbox" id="unlimited">允许超出偏移上限</label>
-<p class="fine">正值延后，负值提前。偏移上限按起止排序和整体平移后的时间计算，超限时停止导出。</p>
-</section>
+<p class="fine">正值延后，负值提前。偏移上限按起止排序和整体平移后的时间计算，超限时暂停导出。</p>
+<button id="reset" class="flat">恢复默认值</button>
+</details>
 </aside>
-<div class="preview card">
-<div class="row"><h2>修复预览</h2><span id="state" role="status" aria-live="polite"></span></div>
-<div id="counts"><div>字幕条数<strong id="total">—</strong></div><div>调整条数<strong id="changed">—</strong></div><div>最大修复偏移<strong id="drift">—</strong></div></div>
+<section class="preview" aria-label="修复预览">
+<div class="tools">
+<div id="counts"><div>字幕<strong id="total">—</strong></div><div>调整<strong id="changed">—</strong></div><div>最大修复偏移<strong id="drift">—</strong></div></div>
+<span id="state" role="status" aria-live="polite"></span>
+</div>
 <div id="notice" role="alert" hidden></div>
-<div id="switch"><div class="tabs"><button id="all" aria-pressed="true">全部</button><button id="only" aria-pressed="false">仅看调整</button></div><small id="range"></small></div>
-<div class="head"><span>编号 / 台词</span><span>原时间</span><span>修复后</span></div>
+<div id="timeline" hidden role="region" aria-label="本页的双轨时间轴">
+<div class="scale"><span class="unit">时间码</span><div id="ruler" aria-hidden="true"></div></div>
+<div class="track"><span>原稿</span><div id="original" class="lane" aria-label="原稿字幕"></div></div>
+<div class="track"><span>修复后</span><div id="fixed" class="lane" aria-label="修复后字幕"></div></div>
+<div class="marker"><span id="readout">点选色块定位到对应台词</span><button id="locate" hidden>查看原文 ↗</button></div>
+</div>
+<div id="switch"><div class="tabs"><button id="all" aria-pressed="true">全部字幕</button><button id="only" aria-pressed="false">仅看调整</button></div><small id="range"></small></div>
+<div class="head"><span>编号 / 台词</span><span>原时间</span><span>修复后</span><span>变化 · ms</span></div>
 <div id="list"></div>
 <div id="nav" hidden><button id="prev">上一页</button><span id="page"></span><button id="next">下一页</button></div>
-<div class="foot"><small>每次均基于原文计算，下载时另存副本。</small><div class="actions"><button id="json" disabled>导出报告</button><button class="primary" id="save" disabled>下载修复版 SRT</button></div></div>
+<div class="foot"><small>按原文重新计算，下载时另存副本。</small><div class="actions"><button id="json" disabled>导出报告</button><button class="primary" id="save" disabled><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 11v3h12v-3M8 1v9m-4-4 4 4 4-4"/></svg>下载修复版 SRT</button></div></div>
+</section>
 </div>
-</div>
-<footer>MoonSRT<span>由 MoonBit 驱动</span></footer>
+<footer><span>只调整时间码，保留对白和原编号</span><span>由 MoonBit 驱动</span></footer>
 </main>
 <dialog id="edit"><div class="row"><h2>字幕原文</h2><button id="cancel">取消</button></div>
 <p class="fine">请按 SRT 格式粘贴。每条字幕应包含编号、时间和台词，条目之间保留空行。手动修改后换行统一采用原文的首个换行符。</p>
