@@ -1,0 +1,2681 @@
+<!doctype html>
+<html id="moonsrt-bundle" lang="zh-Hans"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>MoonSRT · 字幕时间轴修复</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--ink:#1f2135;--muted:#636779;--rule:#e5e4eb;--violet:#5846ce;--lilac:#f1efff;--bg:#f6f6f9;--mono:Consolas,'Courier New',monospace;font:15px/1.5 'Segoe UI','Microsoft YaHei UI',system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+*{box-sizing:border-box}body,h1,h2,p{margin:0}button,input,textarea{font:inherit;color:inherit}button{border:1px solid #dcdce6;border-radius:9px;font-weight:600;font-size:14px;background:white;padding:9px 15px;cursor:pointer;line-height:1.4}button:hover:enabled{color:var(--violet);border-color:#9e95e0;background:#fbfaff}button:disabled{opacity:.43;cursor:default}button.primary{background:var(--violet);border-color:transparent;color:white}button.primary:hover:enabled{color:white;background:#4132b2}button.flat{color:var(--violet);border:none;padding:4px;background:none;font-size:13px}:focus-visible{outline:3px solid #8273f0;outline-offset:2px}input{accent-color:var(--violet)}input:invalid{border-color:#c34325}small,.fine,footer,.privacy,.intro p{font-size:13px;color:var(--muted)}[hidden]{display:none!important}
+.wrap{width:min(1170px,94%);margin:auto}header{background:white;border-bottom:1px solid var(--rule)}.bar,.brand,.privacy,.intro,.actions,.row,#switch,#nav,.foot,.tabs,.check,footer{display:flex;align-items:center;gap:10px}.bar,.intro,.row,#switch,.foot,footer{justify-content:space-between}.bar{height:70px}.brand{font-size:23px;letter-spacing:-1px;font-weight:750}.privacy{color:#37695b;gap:7px}.intro{padding:29px 0 24px}h1{font-size:clamp(25px,3vw,32px);letter-spacing:-1px}.intro p{font-size:14px;margin-top:5px}h2{font-size:17px}.layout{display:grid;grid-template-columns:295px minmax(0,1fr);gap:20px;align-items:start}.card,dialog{border:1px solid var(--rule);background:white;box-shadow:0 3px 8px #1a123404;border-radius:17px;padding:21px}aside{display:grid;gap:16px;min-width:0}aside .card{min-width:0}#drop{background:#f9f8ff;display:grid;gap:6px;justify-items:center;color:var(--violet);border:1.5px dashed #bcb5f2;padding:18px 4px;width:100%;border-radius:12px;margin:14px 0;}#drop.over,#drop:hover{background:#eeeaff;border-color:var(--violet)}#drop small{font-weight:400;font-size:12px}.source{display:grid;gap:4px;font-size:14px;margin:13px 0;overflow-wrap:anywhere}.wide{width:100%}#opts{display:grid;gap:11px;margin:16px 0 14px}#opts label{display:grid;grid-template-columns:1fr minmax(70px,103px) 22px;align-items:center;gap:6px;font-size:14px}#opts input{width:100%;min-width:0;border:1px solid #dcdce6;border-radius:7px;font:15px var(--mono);text-align:right;padding:8px}#opts input:invalid{border-color:#b93128}.check{font-size:13px;gap:6px}.check input{margin:0;width:15px;height:15px}.fine{font-size:12.5px;margin-top:12px;line-height:1.7}
+.preview{padding:24px;min-width:0}#state,.tag{display:inline-flex;font-size:12px;color:#146348;background:#e8f7f1;padding:4px 10px;border-radius:20px;font-weight:600}#state[data-type=warn],#notice{background:#fff1e6;color:#983e20}#state[data-type=idle]{background:var(--bg);color:var(--muted)}#counts{display:grid;grid-template-columns:1fr 1fr 1.15fr;border:1px solid #e8e5f7;background:#f9f8ff;border-radius:12px;padding:15px 0;margin:18px 0 20px}#counts div{padding:0 21px;color:var(--muted);font-size:13px}#counts div+div{border-left:1px solid #e1def4}#counts strong{display:block;line-height:1.1;color:var(--ink);font-size:29px;margin-top:7px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}#counts div:nth-child(2) strong{color:var(--violet)}#counts small{font-weight:500;margin-left:5px}#notice{border-radius:9px;padding:13px;font-size:14px;overflow-wrap:anywhere;margin-bottom:15px}#notice button{white-space:normal;display:block;text-align:left;border:0;background:none;color:inherit;padding:4px 0;text-decoration:underline}#switch{margin-bottom:12px}.tabs{gap:2px;background:#f2f2f6;border-radius:9px;padding:3px}.tabs button{background:transparent;border:0;color:var(--muted);font-size:13px;padding:6px 13px;border-radius:7px}.tabs button[aria-pressed=true]{background:white;box-shadow:0 1px 4px #3722631c;color:var(--violet)}
+.head,.cue{display:grid;grid-template-columns:minmax(110px,1.35fr) minmax(0,1fr) minmax(0,1fr);gap:14px;padding:14px 6px;align-items:center;border-bottom:1px solid var(--rule)}.head{font-size:12px;letter-spacing:.6px;color:var(--muted);padding:7px 6px 10px}.dialogue{min-width:0;font-size:15px;overflow-wrap:anywhere;white-space:pre-wrap}.line{font:12px var(--mono);color:var(--muted);margin-bottom:5px;display:flex;align-items:center;gap:5px;flex-wrap:wrap;overflow-wrap:anywhere}.tag{background:var(--lilac);color:#5841c4;padding:3px 6px;font:12px/1.3 'Microsoft YaHei UI',sans-serif}.time{font:15px/1.55 var(--mono);color:var(--muted)}.time.after{font-weight:bold;color:var(--violet)}.time span{display:block}.time.r{color:var(--ink)}.time i{display:none}.empty{padding:56px 5px;text-align:center;color:var(--muted);font-size:14px}#nav{justify-content:center;padding:14px 0;font-size:13px}#nav button{padding:6px 10px;font-size:13px}.foot{padding-top:22px;flex-wrap:wrap}.foot small{font-size:12px}.foot .actions{margin-left:auto}footer{padding:20px 2px 32px;font-size:12px}dialog{width:min(650px,94vw);color:var(--ink);padding:24px}dialog::backdrop{background:#1c173754}textarea{width:100%;resize:vertical;min-height:150px;height:44vh;font:14px/1.55 var(--mono);border:1px solid #dcdce6;border-radius:9px;padding:13px;margin:14px 0}#editinfo{max-width:65%}
+@media(max-width:990px){.layout{grid-template-columns:258px minmax(0,1fr);gap:14px}.card{padding:17px}#opts label{grid-template-columns:1fr 86px 21px;font-size:13px}.head,.cue{gap:8px;padding-left:0;padding-right:0}.time{font-size:13.5px}#counts div{padding:0 12px}#counts strong{font-size:24px}}
+@media(max-width:790px){.layout{display:block}aside{grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:14px;gap:14px}#drop{padding:24px 6px}.bar{height:60px}.intro{flex-wrap:wrap;padding:20px 0 14px}.head,.cue{padding-left:3px;padding-right:3px}.privacy{font-size:12px}.intro .actions button{padding:6px 12px}.intro p{font-size:13px}#counts strong{font-size:22px}}
+@media(max-width:580px){aside{grid-template-columns:minmax(0,1fr);gap:12px}.brand{font-size:20px;gap:7px}.brand svg{width:30px}.privacy{gap:4px;font-size:11.5px}.intro p{max-width:94%}.wrap{width:92%}#drop{padding:14px 6px;gap:3px}#opts label{grid-template-columns:1fr 115px 23px;font-size:14px}#opts{gap:7px;margin:12px 0}.card{padding:16px}.head{display:none}.cue{grid-template-columns:1fr 1fr;gap:9px}.cue .dialogue{grid-column:1/-1}.time i{display:block;font:12px/1.8 'Microsoft YaHei UI',sans-serif}.time{font-size:14px}#counts div{font-size:12px;padding:0 8px}#counts{grid-template-columns:1fr 1fr 1.4fr}#counts strong{font-size:20px}.foot .actions{width:100%;display:grid;grid-template-columns:1fr 1.4fr}.foot button{padding:10px 4px}.foot{gap:14px}dialog{padding:15px}.tabs button{padding:6px 9px}#range{font-size:12px}#editinfo{max-width:50%}}
+</style>
+</head>
+<body>
+<header><div class="wrap bar">
+<div class="brand"><svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true">
+<rect width="36" height="36" rx="11" fill="#5445da"/><path d="M8 16v5m5-11v16m5-19v22m5-16v11m5-9v5" stroke="white" stroke-linecap="round" stroke-width="2.8"/></svg> MoonSRT</div>
+<div class="privacy"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="3" y="7" width="10" height="7" rx="2"/><path d="M5 7V5a3 3 0 0 1 6 0v2"/></svg>离线处理 · 文件留在本机</div>
+</div></header>
+<main class="wrap">
+<div class="intro"><div><h1>字幕时间轴修复</h1><p>校正倒置、重叠和过短的字幕，保留台词、样式和原始编号。</p></div>
+<div class="actions"><button id="demo">载入示例</button><button id="clear">清空</button></div></div>
+<div class="layout">
+<aside>
+<section class="card">
+<h2>字幕文件</h2>
+<button id="drop"><svg width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 15v4q0 2 2 2h14q2 0 2-2v-4M12 15V3M7 8l5-5 5 5"/></svg><strong>选择或拖入文件</strong><small>UTF-8 · SRT / TXT · ≤ 5 MB</small></button>
+<input type="file" id="file" accept=".txt,.srt" hidden>
+<div class="source"><b id="name"></b><small id="meta"></small></div>
+<button class="wide" id="editor">粘贴或编辑原文</button>
+</section>
+<section class="card"><div class="row"><h2>修复设置</h2><button id="reset" class="flat">恢复默认</button></div>
+<div id="opts">
+<label for="min">最短显示时长<input id="min" type="number" required min="1" max="3600000" value="400" step="1"><small>ms</small></label>
+<label for="gap">最小间隔<input id="gap" type="number" required min="0" max="3600000" value="40" step="1"><small>ms</small></label>
+<label for="shift">整体平移<input id="shift" type="number" required min="-359999999" max="359999999" value="0" step="1"><small>ms</small></label>
+<label for="cap">修复偏移上限<input id="cap" type="number" required min="0" max="359999999" value="2000" step="1"><small>ms</small></label>
+</div>
+<label class="check"><input type="checkbox" id="unlimited">允许超出偏移上限</label>
+<p class="fine">正值延后，负值提前。偏移上限按起止排序和整体平移后的时间计算，超限时停止导出。</p>
+</section>
+</aside>
+<div class="preview card">
+<div class="row"><h2>修复预览</h2><span id="state" role="status" aria-live="polite"></span></div>
+<div id="counts"><div>字幕条数<strong id="total">—</strong></div><div>调整条数<strong id="changed">—</strong></div><div>最大修复偏移<strong id="drift">—</strong></div></div>
+<div id="notice" role="alert" hidden></div>
+<div id="switch"><div class="tabs"><button id="all" aria-pressed="true">全部</button><button id="only" aria-pressed="false">仅看调整</button></div><small id="range"></small></div>
+<div class="head"><span>编号 / 台词</span><span>原时间</span><span>修复后</span></div>
+<div id="list"></div>
+<div id="nav" hidden><button id="prev">上一页</button><span id="page"></span><button id="next">下一页</button></div>
+<div class="foot"><small>每次均基于原文计算，下载时另存副本。</small><div class="actions"><button id="json" disabled>导出报告</button><button class="primary" id="save" disabled>下载修复版 SRT</button></div></div>
+</div>
+</div>
+<footer>MoonSRT<span>由 MoonBit 驱动</span></footer>
+</main>
+<dialog id="edit"><div class="row"><h2>字幕原文</h2><button id="cancel">取消</button></div>
+<p class="fine">请按 SRT 格式粘贴。每条字幕应包含编号、时间和台词，条目之间保留空行。手动修改后换行统一采用原文的首个换行符。</p>
+<textarea id="raw" aria-label="SRT 原文" spellcheck="false" placeholder="1&#10;00:00:01,200 --> 00:00:03,000&#10;在这里粘贴台词"></textarea>
+<div class="row"><small id="editinfo" role="alert"></small><button id="apply" class="primary">应用并预览</button></div></dialog>
+<script type="module">
+const { transform, scan } = (() => {
+var $reinterpret_view = new DataView(new ArrayBuffer(8));
+function $i64_reinterpret_f64(a) {
+  $reinterpret_view.setBigUint64(0, BigInt.asUintN(64, a), false);
+  return $reinterpret_view.getFloat64(0, false);
+}
+function _M0TPC16string10StringView(param0, param1, param2) {
+  this.str = param0;
+  this.start = param1;
+  this.end = param2;
+}
+function _M0TP25local7moonsrt5Issue(param0, param1) {
+  this.line = param0;
+  this.code = param1;
+}
+function $oob() {
+  throw new Error("Index out of bounds");
+}
+class $PanicError extends Error {}
+function $panic(message) {
+  throw new $PanicError(message);
+}
+function _M0TPB13StringBuilder(param0) {
+  this.val = param0;
+}
+var _M0FPB12random__seed = () => {
+  const cryptoObj = globalThis.crypto;
+  if (cryptoObj != null && typeof cryptoObj.getRandomValues === "function") {
+    try {
+      const array = new Uint32Array(1);
+      cryptoObj.getRandomValues(array);
+      return array[0] | 0; // Convert to signed 32
+    } catch (_) {
+      // The host refuses Web Crypto here, e.g. Workers at module load
+    }
+  }
+  return Math.floor(Math.random() * 0x100000000) | 0; // Fallback to Math.random
+};
+var _M0FPB19int__to__string__js = (x, radix) => {
+  return x.toString(radix);
+};
+function _M0TPB4IterGUsRPC14json4JsonEE(param0, param1) {
+  this.f = param0;
+  this.size_hint = param1;
+}
+function $make_array_len_and_init(a, b) {
+  const arr = new Array(a);
+  arr.fill(b);
+  return arr;
+}
+var _M0FPB13js__index__of = (s, start, end, p) => {
+  if (end - start < p.length) return -1;
+  if (end === s.length) return s.indexOf(p, start);
+  const i = s.substring(start, end).indexOf(p);
+  return i < 0 ? i : start + i;
+};
+var _M0FPB13js__substring = (s, start, end) => start === 0 && end === s.length ? s : s.substring(start, end);
+var _M0FPB22js__code__unit__string = (c) => String.fromCharCode(c);
+function _M0TPB5ArrayGRPC14json4JsonE(param0, param1) {
+  this.buf = param0;
+  this.len = param1;
+}
+function _M0TPB3MapGsRPC14json4JsonE(param0, param1, param2, param3, param4, param5, param6) {
+  this.entries = param0;
+  this.size = param1;
+  this.capacity = param2;
+  this.capacity_mask = param3;
+  this.grow_at = param4;
+  this.head = param5;
+  this.tail = param6;
+}
+function _M0TPB5EntryGsRPC14json4JsonE(param0, param1, param2, param3, param4, param5) {
+  this.prev = param0;
+  this.next = param1;
+  this.psl = param2;
+  this.hash = param3;
+  this.key = param4;
+  this.value = param5;
+}
+function _M0TPB8MutLocalGORPB5EntryGsRPC14json4JsonEE(param0) {
+  this.val = param0;
+}
+function _M0TPB8MutLocalGiE(param0) {
+  this.val = param0;
+}
+function _M0DTPC14json4Json4Null() {}
+_M0DTPC14json4Json4Null.prototype.$tag = 0;
+function _M0DTPC14json4Json4True() {}
+_M0DTPC14json4Json4True.prototype.$tag = 1;
+var _M0DTPC14json4Json4True__ = new _M0DTPC14json4Json4True();
+function _M0DTPC14json4Json5False() {}
+_M0DTPC14json4Json5False.prototype.$tag = 2;
+var _M0DTPC14json4Json5False__ = new _M0DTPC14json4Json5False();
+function _M0DTPC14json4Json6Number(param0, param1) {
+  this._0 = param0;
+  this._1 = param1;
+}
+_M0DTPC14json4Json6Number.prototype.$tag = 3;
+function _M0DTPC14json4Json6String(param0) {
+  this._0 = param0;
+}
+_M0DTPC14json4Json6String.prototype.$tag = 4;
+function _M0DTPC14json4Json5Array(param0) {
+  this._0 = param0;
+}
+_M0DTPC14json4Json5Array.prototype.$tag = 5;
+function _M0DTPC14json4Json6Object(param0) {
+  this._0 = param0;
+}
+_M0DTPC14json4Json6Object.prototype.$tag = 6;
+function _M0TPB5ArrayGsE(param0, param1) {
+  this.buf = param0;
+  this.len = param1;
+}
+function _M0TPB5ArrayGRPC14json10WriteFrameE(param0, param1) {
+  this.buf = param0;
+  this.len = param1;
+}
+function _M0DTPC14json10WriteFrame5Array(param0, param1) {
+  this._0 = param0;
+  this._1 = param1;
+}
+_M0DTPC14json10WriteFrame5Array.prototype.$tag = 0;
+function _M0DTPC14json10WriteFrame6Object(param0, param1) {
+  this._0 = param0;
+  this._1 = param1;
+}
+_M0DTPC14json10WriteFrame6Object.prototype.$tag = 1;
+function _M0TPB9ArrayViewGUsRPC14json4JsonEE(param0, param1, param2) {
+  this.buf = param0;
+  this.start = param1;
+  this.end = param2;
+}
+function _M0TP25local7moonsrt6Report(param0, param1, param2, param3, param4, param5, param6) {
+  this.ok = param0;
+  this.output = param1;
+  this.total = param2;
+  this.changed = param3;
+  this.max_drift_ms = param4;
+  this.issues = param5;
+  this.edits = param6;
+}
+function _M0TPB5ArrayGRP25local7moonsrt4EditE(param0, param1) {
+  this.buf = param0;
+  this.len = param1;
+}
+function _M0TPB5ArrayGRP25local7moonsrt4SpanE(param0, param1) {
+  this.buf = param0;
+  this.len = param1;
+}
+function _M0TP25local7moonsrt4Span(param0, param1) {
+  this.lo = param0;
+  this.hi = param1;
+}
+function _M0TPB5ArrayGRP25local7moonsrt3CueE(param0, param1) {
+  this.buf = param0;
+  this.len = param1;
+}
+function _M0TPB5ArrayGRP25local7moonsrt5IssueE(param0, param1) {
+  this.buf = param0;
+  this.len = param1;
+}
+function _M0TP25local7moonsrt3Cue(param0, param1, param2, param3, param4, param5) {
+  this.line = param0;
+  this.id = param1;
+  this.start_ms = param2;
+  this.end_ms = param3;
+  this.start_at = param4;
+  this.end_at = param5;
+}
+function _M0TP25local7moonsrt4Scan(param0, param1) {
+  this.cues = param0;
+  this.issues = param1;
+}
+function _M0TP25local7moonsrt4Edit(param0, param1, param2, param3, param4, param5, param6) {
+  this.line = param0;
+  this.id = param1;
+  this.before_start = param2;
+  this.before_end = param3;
+  this.after_start = param4;
+  this.after_end = param5;
+  this.reasons = param6;
+}
+var _M0FP092moonbitlang_2fcore_2fbuiltin_2fStringBuilder_24as_24_40moonbitlang_2fcore_2fbuiltin_2eLogger = { method_0: _M0IPB13StringBuilderPB6Logger13write__string, method_1: _M0IP016_24default__implPB6Logger16write__substringGRPB13StringBuilderE, method_2: _M0IPB13StringBuilderPB6Logger11write__view, method_3: _M0IPB13StringBuilderPB6Logger11write__char, method_4: _M0IP016_24default__implPB6Logger28write__string__interpolationGRPB13StringBuilderE, method_5: _M0IP016_24default__implPB6Logger5writeGRPB13StringBuilderE };
+var _M0FPB18double__max__value = $i64_reinterpret_f64(9218868437227405311n);
+var _M0FPB18double__min__value = $i64_reinterpret_f64(18442240474082181119n);
+var _M0MPB4Iter4nextN6constrS251GUsRPC14json4JsonEE = 0;
+var _M0MPB4Iter4nextN6constrS252GUsRPC14json4JsonEE = 0;
+var _M0MPB4Iter4IterN6constrS261GUsRPC14json4JsonEE = 0;
+var _M0FPB4seed = _M0FPB12random__seed();
+var _M0MPC16string10StringView4findN6constrS401 = 0;
+var _M0FP25local7moonsrt6fieldsN6recordS802 = new _M0TPC16string10StringView("-->", 0, 3);
+var _M0FP25local7moonsrt6fieldsN6recordS803 = new _M0TPC16string10StringView("-->", 0, 3);
+var _M0FP25local7moonsrt4scanN6recordS848 = new _M0TPC16string10StringView("-->", 0, 3);
+var _M0FP25local7moonsrt4scanN6recordS849 = new _M0TP25local7moonsrt5Issue(0, "empty");
+var _M0FP25local7moonsrt14repair_2einnerN6recordS911 = new _M0TP25local7moonsrt5Issue(0, "bad_options");
+function _M0FPB13consume4__acc(acc, input) {
+  const _p = (acc >>> 0) + ((Math.imul(input, -1028477379) | 0) >>> 0) | 0;
+  return Math.imul(_p << 17 | (_p >>> 15 | 0), 668265263) | 0;
+}
+function _M0MPC15array10FixedArray12unsafe__blitGRPB17UnsafeMaybeUninitGRP25local7moonsrt3CueEE(dst, dst_offset, src, src_offset, len) {
+  if (dst === src && dst_offset < src_offset) {
+    let _tmp = 0;
+    while (true) {
+      const i = _tmp;
+      if (i < len) {
+        const _tmp$2 = dst_offset + i | 0;
+        const _tmp$3 = src_offset + i | 0;
+        if (_tmp$2 >>> 0 < dst.length) {
+          dst[_tmp$2] = _tmp$3 >>> 0 < src.length ? src[_tmp$3] : $oob();
+        } else {
+          $oob();
+        }
+        _tmp = i + 1 | 0;
+        continue;
+      } else {
+        return;
+      }
+    }
+  } else {
+    let _tmp = len - 1 | 0;
+    let _tmp$2 = len > 0;
+    while (true) {
+      const i = _tmp;
+      const _more = _tmp$2;
+      if (_more) {
+        const _tmp$3 = dst_offset + i | 0;
+        const _tmp$4 = src_offset + i | 0;
+        if (_tmp$3 >>> 0 < dst.length) {
+          dst[_tmp$3] = _tmp$4 >>> 0 < src.length ? src[_tmp$4] : $oob();
+        } else {
+          $oob();
+        }
+        _tmp = i - 1 | 0;
+        _tmp$2 = i > 0;
+        continue;
+      } else {
+        return;
+      }
+    }
+  }
+}
+function _M0MPB18UninitializedArray12unsafe__blitGRP25local7moonsrt3CueE(dst, dst_offset, src, src_offset, len) {
+  _M0MPC15array10FixedArray12unsafe__blitGRPB17UnsafeMaybeUninitGRP25local7moonsrt3CueEE(dst, dst_offset, src, src_offset, len);
+}
+function _M0MPB18UninitializedArray23unsafe__make__and__blitGRP25local7moonsrt3CueE(src, allocate_len, src_offset, dst_offset, blit_len) {
+  const dst = new Array(allocate_len);
+  _M0MPB18UninitializedArray12unsafe__blitGRP25local7moonsrt3CueE(dst, dst_offset, src, src_offset, blit_len);
+  return dst;
+}
+function _M0MPB13StringBuilder13write__objectGsE(self, obj) {
+  _M0IP016_24default__implPB4Show6outputGsE(obj, { self: self, method_table: _M0FP092moonbitlang_2fcore_2fbuiltin_2fStringBuilder_24as_24_40moonbitlang_2fcore_2fbuiltin_2eLogger });
+}
+function _M0MPB13StringBuilder13write__objectGiE(self, obj) {
+  _M0IP016_24default__implPB4Show6outputGiE(obj, { self: self, method_table: _M0FP092moonbitlang_2fcore_2fbuiltin_2fStringBuilder_24as_24_40moonbitlang_2fcore_2fbuiltin_2eLogger });
+}
+function _M0MPB13StringBuilder13write__objectGdE(self, obj) {
+  _M0IP016_24default__implPB4Show6outputGdE(obj, { self: self, method_table: _M0FP092moonbitlang_2fcore_2fbuiltin_2fStringBuilder_24as_24_40moonbitlang_2fcore_2fbuiltin_2eLogger });
+}
+function _M0MPB18UninitializedArray23make__and__blit_2einnerGRP25local7moonsrt3CueE(src, allocate_len, len, src_offset, dst_offset) {
+  let _tmp;
+  if (allocate_len >= 0) {
+    let _tmp$2;
+    if (len >= 0) {
+      let _tmp$3;
+      const _p = src.length;
+      if (src_offset >= 0 && src_offset <= (_p - len | 0)) {
+        _tmp$3 = dst_offset >= 0 && dst_offset <= (allocate_len - len | 0);
+      } else {
+        _tmp$3 = false;
+      }
+      _tmp$2 = _tmp$3;
+    } else {
+      _tmp$2 = false;
+    }
+    _tmp = _tmp$2;
+  } else {
+    _tmp = false;
+  }
+  if (_tmp) {
+    return _M0MPB18UninitializedArray23unsafe__make__and__blitGRP25local7moonsrt3CueE(src, allocate_len, src_offset, dst_offset, len);
+  } else {
+    const _string_builder = _M0MPB13StringBuilder21StringBuilder_2einner(8);
+    const _p = "bounds check failed: allocate_len = ";
+    _string_builder.val = `${_string_builder.val}${_p}`;
+    _M0MPB13StringBuilder13write__objectGiE(_string_builder, allocate_len);
+    const _p$2 = ", src_offset = ";
+    _string_builder.val = `${_string_builder.val}${_p$2}`;
+    _M0MPB13StringBuilder13write__objectGiE(_string_builder, src_offset);
+    const _p$3 = ", dst_offset = ";
+    _string_builder.val = `${_string_builder.val}${_p$3}`;
+    _M0MPB13StringBuilder13write__objectGiE(_string_builder, dst_offset);
+    const _p$4 = ", len = ";
+    _string_builder.val = `${_string_builder.val}${_p$4}`;
+    _M0MPB13StringBuilder13write__objectGiE(_string_builder, len);
+    const _p$5 = ", src.length = ";
+    _string_builder.val = `${_string_builder.val}${_p$5}`;
+    _M0MPB13StringBuilder13write__objectGiE(_string_builder, src.length);
+    return $panic(_string_builder.val);
+  }
+}
+function _M0MPB13StringBuilder21StringBuilder_2einner(capacity) {
+  return capacity >= 0 ? new _M0TPB13StringBuilder("") : $panic("capacity must be non-negative");
+}
+function _M0IPB13StringBuilderPB6Logger11write__char(self, ch) {
+  self.val = `${self.val}${String.fromCodePoint(ch)}`;
+}
+function _M0IPB13StringBuilderPB6Logger13write__string(self, str) {
+  self.val = `${self.val}${str}`;
+}
+function _M0MPC14byte4Byte7to__hexN14to__hex__digitS207(i) {
+  if (i < 10) {
+    const _p = (i + 48 | 0) & 255;
+    return _p;
+  } else {
+    const _p = (i + 97 | 0) & 255;
+    const _p$2 = (_p - 10 | 0) & 255;
+    return _p$2;
+  }
+}
+function _M0MPC14byte4Byte7to__hex(b) {
+  const _self = _M0MPB13StringBuilder21StringBuilder_2einner(8);
+  _M0IPB13StringBuilderPB6Logger11write__char(_self, _M0MPC14byte4Byte7to__hexN14to__hex__digitS207((b / 16 | 0) & 255));
+  _M0IPB13StringBuilderPB6Logger11write__char(_self, _M0MPC14byte4Byte7to__hexN14to__hex__digitS207((b % 16 | 0) & 255));
+  const _p = _self;
+  return _p.val;
+}
+function _M0MPC16string6String26unsafe__clamp__end__offset(self, base, lo, end_bound, end) {
+  const rel_lo = lo - base | 0;
+  const len = end_bound - base | 0;
+  if (end <= rel_lo) {
+    return lo;
+  } else {
+    if (end >= len) {
+      return end_bound;
+    } else {
+      const pos = base + end | 0;
+      let _tmp;
+      const _p = self.charCodeAt(pos);
+      if (_p >= 56320 && _p <= 57343) {
+        const _p$2 = self.charCodeAt(pos - 1 | 0);
+        _tmp = _p$2 >= 55296 && _p$2 <= 56319;
+      } else {
+        _tmp = false;
+      }
+      if (_tmp) {
+        return pos - 1 | 0;
+      } else {
+        return pos;
+      }
+    }
+  }
+}
+function _M0MPC16string6String28unsafe__clamp__start__offset(self, base, end_bound, start) {
+  const len = end_bound - base | 0;
+  if (start <= 0) {
+    return base;
+  } else {
+    if (start >= len) {
+      return end_bound;
+    } else {
+      const pos = base + start | 0;
+      let _tmp;
+      const _p = self.charCodeAt(pos);
+      if (_p >= 56320 && _p <= 57343) {
+        const _p$2 = self.charCodeAt(pos - 1 | 0);
+        _tmp = _p$2 >= 55296 && _p$2 <= 56319;
+      } else {
+        _tmp = false;
+      }
+      if (_tmp) {
+        return pos + 1 | 0;
+      } else {
+        return pos;
+      }
+    }
+  }
+}
+function _M0IP016_24default__implPB2Eq10not__equalGRPC16string10StringViewE(x, y) {
+  return !_M0IPC16string10StringViewPB2Eq5equal(x, y);
+}
+function _M0FPB14avalanche__acc(acc) {
+  let acc$2 = acc;
+  acc$2 = acc$2 ^ (acc$2 >>> 15 | 0);
+  acc$2 = Math.imul(acc$2, -2048144777) | 0;
+  acc$2 = acc$2 ^ (acc$2 >>> 13 | 0);
+  acc$2 = Math.imul(acc$2, -1028477379) | 0;
+  acc$2 = acc$2 ^ (acc$2 >>> 16 | 0);
+  return acc$2;
+}
+function _M0FPB13finalize__acc(acc) {
+  return _M0FPB14avalanche__acc(acc);
+}
+function _M0IP016_24default__implPB6Logger28write__string__interpolationGRPB13StringBuilderE(self, show) {
+  show.method_table.method_0(show.self, { self: self, method_table: _M0FP092moonbitlang_2fcore_2fbuiltin_2fStringBuilder_24as_24_40moonbitlang_2fcore_2fbuiltin_2eLogger });
+}
+function _M0IP016_24default__implPB6Logger5writeGRPB13StringBuilderE(self, show) {
+  show.method_table.method_0(show.self, { self: self, method_table: _M0FP092moonbitlang_2fcore_2fbuiltin_2fStringBuilder_24as_24_40moonbitlang_2fcore_2fbuiltin_2eLogger });
+}
+function _M0IP016_24default__implPB6Logger16write__substringGRPB13StringBuilderE(self, value, start, len) {
+  const _bind = start + len | 0;
+  const _bind$2 = value.length;
+  const _bind$3 = _M0MPC16string6String28unsafe__clamp__start__offset(value, 0, _bind$2, start);
+  const _bind$4 = _M0MPC16string6String26unsafe__clamp__end__offset(value, 0, _bind$3, _bind$2, _bind);
+  _M0IPB13StringBuilderPB6Logger11write__view(self, new _M0TPC16string10StringView(value, _bind$3, _bind$4));
+}
+function _M0IP016_24default__implPB4Show6outputGsE(self, logger) {
+  logger.method_table.method_0(logger.self, self);
+}
+function _M0IP016_24default__implPB4Show6outputGiE(self, logger) {
+  logger.method_table.method_0(logger.self, _M0IPC13int3IntPB4Show10to__string(self));
+}
+function _M0IP016_24default__implPB4Show6outputGdE(self, logger) {
+  logger.method_table.method_0(logger.self, _M0IPC16double6DoublePB4Show10to__string(self));
+}
+function _M0MPB4Iter4nextGUsRPC14json4JsonEE(self) {
+  const _func = self.f;
+  const result = _func();
+  const _bind = self.size_hint;
+  if (result === undefined) {
+    self.size_hint = _M0MPB4Iter4nextN6constrS252GUsRPC14json4JsonEE;
+  } else {
+    if (_bind === undefined) {
+    } else {
+      const _Some = _bind;
+      const _n = _Some;
+      self.size_hint = _n > 0 ? _n - 1 | 0 : _M0MPB4Iter4nextN6constrS251GUsRPC14json4JsonEE;
+    }
+  }
+  return result;
+}
+function _M0MPC13int3Int18to__string_2einner(self, radix) {
+  return _M0FPB19int__to__string__js(self, radix);
+}
+function _M0MPB4Iter4IterGUsRPC14json4JsonEE(f, size_hint) {
+  let size_hint$2;
+  if (size_hint === undefined) {
+    size_hint$2 = undefined;
+  } else {
+    const _Some = size_hint;
+    const _n = _Some;
+    size_hint$2 = _n > 0 ? _n : _M0MPB4Iter4IterN6constrS261GUsRPC14json4JsonEE;
+  }
+  return new _M0TPB4IterGUsRPC14json4JsonEE(f, size_hint$2);
+}
+function _M0MPC16string10StringView9to__owned(self) {
+  return self.str.substring(self.start, self.end);
+}
+function _M0MPC16string6String20unsafe__range__equal(self, start, other, other_start, len) {
+  let _tmp = 0;
+  while (true) {
+    const i = _tmp;
+    if (i < len) {
+      if (self.charCodeAt(start + i | 0) === other.charCodeAt(other_start + i | 0)) {
+      } else {
+        return false;
+      }
+      _tmp = i + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  return true;
+}
+function _M0IPC16string10StringViewPB2Eq5equal(self, other) {
+  const len = self.end - self.start | 0;
+  if (len === (other.end - other.start | 0)) {
+    if (self.str === other.str && self.start === other.start) {
+      return true;
+    }
+    return _M0MPC16string6String20unsafe__range__equal(self.str, self.start, other.str, other.start, len);
+  } else {
+    return false;
+  }
+}
+function _M0MPC16string6String28unsafe__exact__start__offset(self, base, end_bound, start) {
+  const len = end_bound - base | 0;
+  if (start >= 0 && start <= len) {
+    const pos = base + start | 0;
+    if (start > 0 && start < len) {
+      const _p = self.charCodeAt(pos);
+      if (!(_p >= 56320 && _p <= 57343)) {
+      } else {
+        $panic();
+      }
+    }
+    return pos;
+  } else {
+    return $panic();
+  }
+}
+function _M0MPC16string6String26unsafe__exact__end__offset(self, base, lo, end_bound, end) {
+  const rel_lo = lo - base | 0;
+  const len = end_bound - base | 0;
+  if (end >= rel_lo && end <= len) {
+    const pos = base + end | 0;
+    if (end > rel_lo && end < len) {
+      const _p = self.charCodeAt(pos);
+      if (!(_p >= 56320 && _p <= 57343)) {
+      } else {
+        $panic();
+      }
+    }
+    return pos;
+  } else {
+    return $panic();
+  }
+}
+function _M0IPB13StringBuilderPB6Logger11write__view(self, str) {
+  self.val = `${self.val}${_M0MPC16string10StringView9to__owned(str)}`;
+}
+function _M0FPB19kmp__failure__table(pattern) {
+  const m = pattern.end - pattern.start | 0;
+  const table = $make_array_len_and_init(m, 0);
+  let k = 0;
+  let _tmp = 1;
+  while (true) {
+    const i = _tmp;
+    if (i < m) {
+      const c = pattern.str.charCodeAt(pattern.start + i | 0);
+      while (true) {
+        if (k > 0 && c !== pattern.str.charCodeAt(pattern.start + k | 0)) {
+          const _tmp$2 = k - 1 | 0;
+          k = _tmp$2 >>> 0 < table.length ? table[_tmp$2] : $oob();
+          continue;
+        } else {
+          break;
+        }
+      }
+      if (c === pattern.str.charCodeAt(pattern.start + k | 0)) {
+        k = k + 1 | 0;
+      }
+      if (i >>> 0 < table.length) {
+        table[i] = k;
+      } else {
+        $oob();
+      }
+      _tmp = i + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  return table;
+}
+function _M0FPB24find__pattern__kmp__from(target, pattern, start) {
+  const n = target.end - target.start | 0;
+  const m = pattern.end - pattern.start | 0;
+  const table = _M0FPB19kmp__failure__table(pattern);
+  let k = 0;
+  let _tmp = start;
+  while (true) {
+    const i = _tmp;
+    if (i < n) {
+      const c = target.str.charCodeAt(target.start + i | 0);
+      while (true) {
+        if (k > 0 && c !== pattern.str.charCodeAt(pattern.start + k | 0)) {
+          const _tmp$2 = k - 1 | 0;
+          k = _tmp$2 >>> 0 < table.length ? table[_tmp$2] : $oob();
+          continue;
+        } else {
+          break;
+        }
+      }
+      if (c === pattern.str.charCodeAt(pattern.start + k | 0)) {
+        k = k + 1 | 0;
+      }
+      if (k === m) {
+        return (i - m | 0) + 1 | 0;
+      }
+      _tmp = i + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  return undefined;
+}
+function _M0FPB36find__two__anchor__candidate__scalar(data, start, candidate_end, first, last_offset, last) {
+  let _tmp = start;
+  while (true) {
+    const pos = _tmp;
+    if (pos < candidate_end) {
+      if (data.charCodeAt(pos) === first && data.charCodeAt(pos + last_offset | 0) === last) {
+        return pos;
+      }
+      _tmp = pos + 1 | 0;
+      continue;
+    } else {
+      return -1;
+    }
+  }
+}
+function _M0FPB42find__two__anchor__candidate__from__string(data, start, candidate_end, first, last_offset, last) {
+  return _M0FPB36find__two__anchor__candidate__scalar(data, start, candidate_end, first, last_offset, last);
+}
+function _M0FPB21string__ranges__equal(left, left_start, right, right_start, length) {
+  let _tmp = 0;
+  while (true) {
+    const i = _tmp;
+    if (i < length) {
+      if (left.charCodeAt(left_start + i | 0) !== right.charCodeAt(right_start + i | 0)) {
+        return false;
+      }
+      _tmp = i + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  return true;
+}
+function _M0FPB22find__by__two__anchors(target, pattern) {
+  const target_len = target.end - target.start | 0;
+  const pattern_len = pattern.end - pattern.start | 0;
+  const target_start = target.start;
+  const pattern_start = pattern.start;
+  const last_offset = pattern_len - 1 | 0;
+  const candidate_end = ((target_start + target_len | 0) - pattern_len | 0) + 1 | 0;
+  const first = pattern.str.charCodeAt(pattern.start);
+  const last = pattern.str.charCodeAt(pattern.start + last_offset | 0);
+  const middle_len = last_offset - 1 | 0;
+  let _tmp = target_start;
+  let _tmp$2 = 0;
+  while (true) {
+    const pos = _tmp;
+    const failures = _tmp$2;
+    if (pos < candidate_end) {
+      const found = _M0FPB42find__two__anchor__candidate__from__string(target.str, pos, candidate_end, first, last_offset, last);
+      if (found < 0) {
+        return undefined;
+      }
+      if (_M0FPB21string__ranges__equal(target.str, found + 1 | 0, pattern.str, pattern_start + 1 | 0, middle_len)) {
+        return found - target_start | 0;
+      }
+      const failures$2 = failures + 1 | 0;
+      const scanned = found - target_start | 0;
+      if (failures$2 > 64 || failures$2 > (4 + (scanned / 8 | 0) | 0)) {
+        return _M0FPB24find__pattern__kmp__from(target, pattern, scanned + 1 | 0);
+      }
+      _tmp = found + 1 | 0;
+      _tmp$2 = failures$2;
+      continue;
+    } else {
+      return undefined;
+    }
+  }
+}
+function _M0FPB13find__pattern(target, pattern) {
+  if ((pattern.end - pattern.start | 0) <= 250) {
+    const target_start = target.start;
+    const pattern_start = pattern.start;
+    const found = _M0FPB13js__index__of(target.str, target_start, target_start + (target.end - target.start | 0) | 0, _M0FPB13js__substring(pattern.str, pattern_start, pattern_start + (pattern.end - pattern.start | 0) | 0));
+    return found < 0 ? undefined : found - target_start | 0;
+  } else {
+    return _M0FPB22find__by__two__anchors(target, pattern);
+  }
+}
+function _M0FPB24find__code__unit__scalar(data, start, end, code) {
+  let _tmp = start;
+  while (true) {
+    const pos = _tmp;
+    if (pos < end) {
+      if (data.charCodeAt(pos) === code) {
+        return pos;
+      }
+      _tmp = pos + 1 | 0;
+      continue;
+    } else {
+      return -1;
+    }
+  }
+}
+function _M0FPB30find__code__unit__from__string(data, start, end, code) {
+  return (end - start | 0) <= 8 ? _M0FPB24find__code__unit__scalar(data, start, end, code) : _M0FPB13js__index__of(data, start, end, _M0FPB22js__code__unit__string(code));
+}
+function _M0FPB28find__code__unit__from__view(target, start, end, code) {
+  const target_start = target.start;
+  const found = _M0FPB30find__code__unit__from__string(target.str, target_start + start | 0, target_start + end | 0, code);
+  return found < 0 ? -1 : found - target_start | 0;
+}
+function _M0MPC16string10StringView16find__code__unit(self, code) {
+  const found = _M0FPB28find__code__unit__from__view(self, 0, self.end - self.start | 0, code);
+  return found < 0 ? undefined : found;
+}
+function _M0MPC16string10StringView4find(self, str) {
+  const pattern_len = str.end - str.start | 0;
+  switch (pattern_len) {
+    case 0: {
+      return _M0MPC16string10StringView4findN6constrS401;
+    }
+    case 1: {
+      return _M0MPC16string10StringView16find__code__unit(self, str.str.charCodeAt(str.start));
+    }
+    default: {
+      return pattern_len > (self.end - self.start | 0) ? undefined : _M0FPB13find__pattern(self, str);
+    }
+  }
+}
+function _M0MPC16string6String6repeat(self, n) {
+  if (n < 0) {
+    return $panic("negative repeat count");
+  } else {
+    if (n === 0) {
+      return "";
+    } else {
+      if (n === 1) {
+        return self;
+      } else {
+        const len = self.length;
+        const total = Math.imul(len, n) | 0;
+        if (len === 0 || (total / n | 0) === len) {
+          const buf = _M0MPB13StringBuilder21StringBuilder_2einner(total);
+          const str = self;
+          let _tmp = 0;
+          while (true) {
+            const _ = _tmp;
+            if (_ < n) {
+              buf.val = `${buf.val}${str}`;
+              _tmp = _ + 1 | 0;
+              continue;
+            } else {
+              break;
+            }
+          }
+          return buf.val;
+        } else {
+          return $panic("repeat result too large");
+        }
+      }
+    }
+  }
+}
+function _M0FPB23array__growth__capacity(current, len, required) {
+  if (required < len) {
+    $panic("Array capacity overflow");
+  }
+  const start = current === 0 ? 8 : current;
+  let _tmp = start;
+  while (true) {
+    const space = _tmp;
+    if (space < required) {
+      const next = Math.imul(space, 2) | 0;
+      if (next <= space) {
+        return required;
+      }
+      _tmp = next;
+      continue;
+    } else {
+      return space;
+    }
+  }
+}
+function _M0MPC15array5Array8capacityGRP25local7moonsrt3CueE(self) {
+  return self.buf.length;
+}
+function _M0MPC15array5Array14resize__bufferGRP25local7moonsrt3CueE(self, new_capacity) {
+  const old_buf = self.buf;
+  self.buf = [];
+  const len = self.len;
+  const copy_len = len < new_capacity ? len : new_capacity;
+  const new_buf = _M0MPB18UninitializedArray23make__and__blit_2einnerGRP25local7moonsrt3CueE(old_buf, new_capacity, copy_len, 0, 0);
+  self.buf = new_buf;
+}
+function _M0MPC15array5Array7reallocGRP25local7moonsrt3CueE(self, required) {
+  const old_cap = _M0MPC15array5Array8capacityGRP25local7moonsrt3CueE(self);
+  const new_cap = _M0FPB23array__growth__capacity(old_cap, self.len, required);
+  _M0MPC15array5Array14resize__bufferGRP25local7moonsrt3CueE(self, new_cap);
+}
+function _M0MPC15array5Array4pushGRP25local7moonsrt3CueE(self, value) {
+  if (self.len === self.buf.length) {
+    _M0MPC15array5Array7reallocGRP25local7moonsrt3CueE(self, self.len + 1 | 0);
+  }
+  const length = self.len;
+  self.buf[length] = value;
+  self.len = length + 1 | 0;
+}
+function _M0FPB36string__contains__code__unit__scalar(str, start, end, code) {
+  let _tmp = start;
+  while (true) {
+    const i = _tmp;
+    if (i < end) {
+      if (str.charCodeAt(i) === code) {
+        return true;
+      }
+      _tmp = i + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  return false;
+}
+function _M0FPB28string__contains__code__unit(str, start, end, code) {
+  return _M0FPB36string__contains__code__unit__scalar(str, start, end, code);
+}
+function _M0MPC16string10StringView20contains__code__unit(self, code) {
+  return _M0FPB28string__contains__code__unit(self.str, self.start, self.end, code);
+}
+function _M0MPC16string10StringView8contains(self, str) {
+  const _bind = str.end - str.start | 0;
+  switch (_bind) {
+    case 0: {
+      return true;
+    }
+    case 1: {
+      return _M0MPC16string10StringView20contains__code__unit(self, str.str.charCodeAt(str.start));
+    }
+    default: {
+      const _bind$2 = _M0MPC16string10StringView4find(self, str);
+      return !(_bind$2 === undefined);
+    }
+  }
+}
+function _M0IPC13int3IntPB4Show10to__string(self) {
+  return _M0MPC13int3Int18to__string_2einner(self, 10);
+}
+function _M0MPC15array5Array20unsafe__make__uninitGRPC14json4JsonE(len) {
+  return new _M0TPB5ArrayGRPC14json4JsonE(new Array(len), len);
+}
+function _M0FPB21calc__grow__threshold(capacity) {
+  return (Math.imul(capacity / 16 | 0, 13) | 0) + ((Math.imul(capacity % 16 | 0, 13) | 0) / 16 | 0) | 0;
+}
+function _M0MPC13int3Int20next__power__of__two(self) {
+  if (self >= 0) {
+    if (self <= 1) {
+      return 1;
+    }
+    if (self > 1073741824) {
+      return 1073741824;
+    }
+    return (2147483647 >> (Math.clz32(self - 1 | 0) - 1 | 0)) + 1 | 0;
+  } else {
+    return $panic();
+  }
+}
+function _M0FPB8new__mapGsRPC14json4JsonE(capacity) {
+  const capacity$2 = _M0MPC13int3Int20next__power__of__two(capacity);
+  const _bind = capacity$2 - 1 | 0;
+  const _bind$2 = _M0FPB21calc__grow__threshold(capacity$2);
+  const _bind$3 = $make_array_len_and_init(capacity$2, undefined);
+  const _bind$4 = undefined;
+  return new _M0TPB3MapGsRPC14json4JsonE(_bind$3, 0, capacity$2, _bind, _bind$2, _bind$4, -1);
+}
+function _M0FPB21capacity__for__length(length) {
+  if (length <= _M0FPB21calc__grow__threshold(1073741824)) {
+    let capacity = _M0MPC13int3Int20next__power__of__two(length);
+    if (length > _M0FPB21calc__grow__threshold(capacity)) {
+      capacity = Math.imul(capacity, 2) | 0;
+    }
+    return capacity;
+  } else {
+    return $panic("Map capacity overflow");
+  }
+}
+function _M0MPB3Map20add__entry__to__tailGsRPC14json4JsonE(self, idx, entry) {
+  const _bind = self.tail;
+  if (_bind === -1) {
+    self.head = entry;
+  } else {
+    const _tmp = self.entries;
+    const _p = _bind >>> 0 < _tmp.length ? _tmp[_bind] : $oob();
+    let _tmp$2;
+    if (_p === undefined) {
+      _tmp$2 = $panic();
+    } else {
+      const _p$2 = _p;
+      _tmp$2 = _p$2;
+    }
+    _tmp$2.next = entry;
+  }
+  self.tail = idx;
+  self.entries[idx] = entry;
+  self.size = self.size + 1 | 0;
+}
+function _M0MPB3Map10set__entryGsRPC14json4JsonE(self, entry, new_idx) {
+  const _bind = entry.next;
+  if (_bind === undefined) {
+    self.tail = new_idx;
+  } else {
+    const _Some = _bind;
+    const _next = _Some;
+    _next.prev = new_idx;
+  }
+  self.entries[new_idx] = entry;
+}
+function _M0MPB3Map10push__awayGsRPC14json4JsonE(self, idx, entry) {
+  let _tmp = entry.psl + 1 | 0;
+  let _tmp$2 = idx + 1 & self.capacity_mask;
+  let _tmp$3 = entry;
+  while (true) {
+    const psl = _tmp;
+    const idx$2 = _tmp$2;
+    const entry$2 = _tmp$3;
+    const _bind = self.entries[idx$2];
+    if (_bind === undefined) {
+      entry$2.psl = psl;
+      _M0MPB3Map10set__entryGsRPC14json4JsonE(self, entry$2, idx$2);
+      return;
+    } else {
+      const _Some = _bind;
+      const _curr_entry = _Some;
+      if (psl > _curr_entry.psl) {
+        entry$2.psl = psl;
+        _M0MPB3Map10set__entryGsRPC14json4JsonE(self, entry$2, idx$2);
+        _tmp = _curr_entry.psl + 1 | 0;
+        _tmp$2 = idx$2 + 1 & self.capacity_mask;
+        _tmp$3 = _curr_entry;
+        continue;
+      } else {
+        _tmp = psl + 1 | 0;
+        _tmp$2 = idx$2 + 1 & self.capacity_mask;
+        continue;
+      }
+    }
+  }
+}
+function _M0MPB3Map20rehash__place__entryGsRPC14json4JsonE(self, outer) {
+  const hash = outer.hash;
+  let _tmp = 0;
+  let _tmp$2 = hash & self.capacity_mask;
+  while (true) {
+    const psl = _tmp;
+    const idx = _tmp$2;
+    const _bind = self.entries[idx];
+    if (_bind === undefined) {
+      outer.psl = psl;
+      outer.prev = self.tail;
+      _M0MPB3Map20add__entry__to__tailGsRPC14json4JsonE(self, idx, outer);
+      return undefined;
+    } else {
+      const _Some = _bind;
+      const _curr = _Some;
+      if (psl > _curr.psl) {
+        _M0MPB3Map10push__awayGsRPC14json4JsonE(self, idx, _curr);
+        outer.psl = psl;
+        outer.prev = self.tail;
+        _M0MPB3Map20add__entry__to__tailGsRPC14json4JsonE(self, idx, outer);
+        return undefined;
+      } else {
+        _tmp = psl + 1 | 0;
+        _tmp$2 = idx + 1 & self.capacity_mask;
+        continue;
+      }
+    }
+  }
+}
+function _M0MPB3Map4growGsRPC14json4JsonE(self) {
+  const old_head = self.head;
+  const new_capacity = self.capacity << 1;
+  self.entries = $make_array_len_and_init(new_capacity, undefined);
+  self.capacity = new_capacity;
+  self.capacity_mask = new_capacity - 1 | 0;
+  self.grow_at = _M0FPB21calc__grow__threshold(self.capacity);
+  self.size = 0;
+  self.head = undefined;
+  self.tail = -1;
+  let _tmp = old_head;
+  while (true) {
+    const x = _tmp;
+    if (x === undefined) {
+      return;
+    } else {
+      const _Some = x;
+      const _e = _Some;
+      const next_in_chain = _e.next;
+      _e.next = undefined;
+      _M0MPB3Map20rehash__place__entryGsRPC14json4JsonE(self, _e);
+      _tmp = next_in_chain;
+      continue;
+    }
+  }
+}
+function _M0MPB3Map15set__with__hashGsRPC14json4JsonE(self, key, value, hash) {
+  let _tmp = 0;
+  let _tmp$2 = hash & self.capacity_mask;
+  while (true) {
+    const psl = _tmp;
+    const idx = _tmp$2;
+    const _bind = self.entries[idx];
+    if (_bind === undefined) {
+      if (self.size >= self.grow_at) {
+        _M0MPB3Map4growGsRPC14json4JsonE(self);
+        _tmp = 0;
+        _tmp$2 = hash & self.capacity_mask;
+        continue;
+      }
+      const _bind$2 = self.tail;
+      const _bind$3 = undefined;
+      const entry = new _M0TPB5EntryGsRPC14json4JsonE(_bind$2, _bind$3, psl, hash, key, value);
+      _M0MPB3Map20add__entry__to__tailGsRPC14json4JsonE(self, idx, entry);
+      return undefined;
+    } else {
+      const _Some = _bind;
+      const _curr_entry = _Some;
+      if (_curr_entry.hash === hash && _curr_entry.key === key) {
+        _curr_entry.value = value;
+        return undefined;
+      }
+      if (psl > _curr_entry.psl) {
+        if (self.size >= self.grow_at) {
+          _M0MPB3Map4growGsRPC14json4JsonE(self);
+          _tmp = 0;
+          _tmp$2 = hash & self.capacity_mask;
+          continue;
+        }
+        _M0MPB3Map10push__awayGsRPC14json4JsonE(self, idx, _curr_entry);
+        const _bind$2 = self.tail;
+        const _bind$3 = undefined;
+        const entry = new _M0TPB5EntryGsRPC14json4JsonE(_bind$2, _bind$3, psl, hash, key, value);
+        _M0MPB3Map20add__entry__to__tailGsRPC14json4JsonE(self, idx, entry);
+        return undefined;
+      }
+      _tmp = psl + 1 | 0;
+      _tmp$2 = idx + 1 & self.capacity_mask;
+      continue;
+    }
+  }
+}
+function _M0MPB3Map3setGsRPC14json4JsonE(self, key, value) {
+  _M0MPB3Map15set__with__hashGsRPC14json4JsonE(self, key, value, _M0IPC16string6StringPB4Hash4hash(key));
+}
+function _M0MPB3Map3MapGsRPC14json4JsonE(arr, capacity) {
+  const length = arr.end - arr.start | 0;
+  let capacity$2;
+  if (capacity === undefined) {
+    capacity$2 = length === 0 ? 8 : _M0FPB21capacity__for__length(length);
+  } else {
+    const _Some = capacity;
+    const _capacity = _Some;
+    capacity$2 = _capacity >= 0 ? _M0FPB21capacity__for__length(_capacity > length ? _capacity : length) : $panic("capacity must be non-negative");
+  }
+  const m = _M0FPB8new__mapGsRPC14json4JsonE(capacity$2);
+  const _bind = arr.end - arr.start | 0;
+  let _tmp = 0;
+  while (true) {
+    const _ = _tmp;
+    if (_ < _bind) {
+      const e = arr.buf[arr.start + _ | 0];
+      _M0MPB3Map3setGsRPC14json4JsonE(m, e._0, e._1);
+      _tmp = _ + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  return m;
+}
+function _M0MPB3Map4iterGsRPC14json4JsonE(self) {
+  const curr_entry = new _M0TPB8MutLocalGORPB5EntryGsRPC14json4JsonEE(self.head);
+  const len = self.size;
+  const remaining = new _M0TPB8MutLocalGiE(len);
+  return _M0MPB4Iter4IterGUsRPC14json4JsonEE(() => {
+    _L: {
+      if (remaining.val > 0) {
+        const _bind = curr_entry.val;
+        if (_bind === undefined) {
+          break _L;
+        } else {
+          const _Some = _bind;
+          const _x = _Some;
+          const _key = _x.key;
+          const _value = _x.value;
+          const _next = _x.next;
+          curr_entry.val = _next;
+          remaining.val = remaining.val - 1 | 0;
+          return { _0: _key, _1: _value };
+        }
+      } else {
+        break _L;
+      }
+    }
+    return undefined;
+  }, len);
+}
+function _M0IPC16string6StringPB4Hash4hash(self) {
+  let acc = (_M0FPB4seed >>> 0) + (374761393 >>> 0) | 0;
+  const _bind = self.length;
+  let _tmp = 0;
+  while (true) {
+    const _ = _tmp;
+    if (_ < _bind) {
+      const cu = self.charCodeAt(_);
+      acc = (acc >>> 0) + (4 >>> 0) | 0;
+      acc = _M0FPB13consume4__acc(acc, cu);
+      _tmp = _ + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  return _M0FPB13finalize__acc(acc);
+}
+function _M0IPC16double6DoublePB4Show10to__string(self) {
+  return String(self);
+}
+function _M0MPC15array5Array3popGRPC14json10WriteFrameE(self) {
+  const len = self.len;
+  if (len === 0) {
+    return undefined;
+  } else {
+    const index = len - 1 | 0;
+    const v = self.buf[index];
+    self.len = index;
+    return v;
+  }
+}
+function _M0MPC14json4Json4JsonGdE(value) {
+  return _M0IPC16double6DoublePC14json6ToJson8to__json(value);
+}
+function _M0FPC14json8to__jsonGRP25local7moonsrt4ScanE(value) {
+  return _M0IP25local7moonsrt4ScanPC14json6ToJson8to__json(value);
+}
+function _M0FPC14json8to__jsonGRP25local7moonsrt6ReportE(value) {
+  return _M0IP25local7moonsrt6ReportPC14json6ToJson8to__json(value);
+}
+function _M0IPC14bool4BoolPC14json6ToJson8to__json(self) {
+  return self ? _M0DTPC14json4Json4True__ : _M0DTPC14json4Json5False__;
+}
+function _M0IPC13int3IntPC14json6ToJson8to__json(self) {
+  const _p = self + 0;
+  const _p$2 = undefined;
+  return new _M0DTPC14json4Json6Number(_p, _p$2);
+}
+function _M0IPC16double6DoublePC14json6ToJson8to__json(self) {
+  if (self !== self) {
+    const _p = "NaN";
+    return new _M0DTPC14json4Json6String(_p);
+  } else {
+    if (self > $i64_reinterpret_f64(9218868437227405311n)) {
+      const _p = "Infinity";
+      return new _M0DTPC14json4Json6String(_p);
+    } else {
+      if (self < $i64_reinterpret_f64(18442240474082181119n)) {
+        const _p = "-Infinity";
+        return new _M0DTPC14json4Json6String(_p);
+      } else {
+        const _p = undefined;
+        return new _M0DTPC14json4Json6Number(self, _p);
+      }
+    }
+  }
+}
+function _M0IPC15array5ArrayPC14json6ToJson8to__jsonGsE(self) {
+  const _p = _M0MPC15array5Array20unsafe__make__uninitGRPC14json4JsonE(self.len);
+  const _p$2 = self.len;
+  const _p$3 = self.buf;
+  let _tmp = 0;
+  while (true) {
+    const _p$4 = _tmp;
+    if (_p$4 < _p$2) {
+      const _p$5 = _p$3[_p$4];
+      const _p$6 = new _M0DTPC14json4Json6String(_p$5);
+      _p.buf[_p$4] = _p$6;
+      _tmp = _p$4 + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  return new _M0DTPC14json4Json5Array(_p);
+}
+function _M0IPC15array5ArrayPC14json6ToJson8to__jsonGRP25local7moonsrt3CueE(self) {
+  const _p = _M0MPC15array5Array20unsafe__make__uninitGRPC14json4JsonE(self.len);
+  const _p$2 = self.len;
+  const _p$3 = self.buf;
+  let _tmp = 0;
+  while (true) {
+    const _p$4 = _tmp;
+    if (_p$4 < _p$2) {
+      const _p$5 = _p$3[_p$4];
+      const _p$6 = _M0IP25local7moonsrt3CuePC14json6ToJson8to__json(_p$5);
+      _p.buf[_p$4] = _p$6;
+      _tmp = _p$4 + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  return new _M0DTPC14json4Json5Array(_p);
+}
+function _M0IPC15array5ArrayPC14json6ToJson8to__jsonGRP25local7moonsrt5IssueE(self) {
+  const _p = _M0MPC15array5Array20unsafe__make__uninitGRPC14json4JsonE(self.len);
+  const _p$2 = self.len;
+  const _p$3 = self.buf;
+  let _tmp = 0;
+  while (true) {
+    const _p$4 = _tmp;
+    if (_p$4 < _p$2) {
+      const _p$5 = _p$3[_p$4];
+      const _p$6 = _M0IP25local7moonsrt5IssuePC14json6ToJson8to__json(_p$5);
+      _p.buf[_p$4] = _p$6;
+      _tmp = _p$4 + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  return new _M0DTPC14json4Json5Array(_p);
+}
+function _M0IPC15array5ArrayPC14json6ToJson8to__jsonGRP25local7moonsrt4EditE(self) {
+  const _p = _M0MPC15array5Array20unsafe__make__uninitGRPC14json4JsonE(self.len);
+  const _p$2 = self.len;
+  const _p$3 = self.buf;
+  let _tmp = 0;
+  while (true) {
+    const _p$4 = _tmp;
+    if (_p$4 < _p$2) {
+      const _p$5 = _p$3[_p$4];
+      const _p$6 = _M0IP25local7moonsrt4EditPC14json6ToJson8to__json(_p$5);
+      _p.buf[_p$4] = _p$6;
+      _tmp = _p$4 + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  return new _M0DTPC14json4Json5Array(_p);
+}
+function _M0FPC14json21first__escape__scalar(str, escape_slash, start, end) {
+  let _tmp = start;
+  while (true) {
+    const i = _tmp;
+    if (i < end) {
+      const _p = str.charCodeAt(i);
+      if (_p === 34 || (_p === 92 || (_p < 32 || escape_slash && _p === 47))) {
+        return i;
+      }
+      _tmp = i + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  return end;
+}
+function _M0FPC14json13first__escape(str, escape_slash) {
+  return _M0FPC14json21first__escape__scalar(str, escape_slash, 0, str.length);
+}
+function _M0FPC14json13write__escape(buf, code) {
+  switch (code) {
+    case 34: {
+      const _p = "\\\"";
+      buf.val = `${buf.val}${_p}`;
+      return;
+    }
+    case 92: {
+      const _p$2 = "\\\\";
+      buf.val = `${buf.val}${_p$2}`;
+      return;
+    }
+    case 47: {
+      const _p$3 = "\\/";
+      buf.val = `${buf.val}${_p$3}`;
+      return;
+    }
+    case 10: {
+      const _p$4 = "\\n";
+      buf.val = `${buf.val}${_p$4}`;
+      return;
+    }
+    case 13: {
+      const _p$5 = "\\r";
+      buf.val = `${buf.val}${_p$5}`;
+      return;
+    }
+    case 8: {
+      const _p$6 = "\\b";
+      buf.val = `${buf.val}${_p$6}`;
+      return;
+    }
+    case 9: {
+      const _p$7 = "\\t";
+      buf.val = `${buf.val}${_p$7}`;
+      return;
+    }
+    case 12: {
+      const _p$8 = "\\f";
+      buf.val = `${buf.val}${_p$8}`;
+      return;
+    }
+    default: {
+      const _p$9 = "\\u00";
+      buf.val = `${buf.val}${_p$9}`;
+      _M0MPB13StringBuilder13write__objectGsE(buf, _M0MPC14byte4Byte7to__hex(code & 255));
+      return;
+    }
+  }
+}
+function _M0FPC14json14write__escaped(buf, str, escape_slash) {
+  const first = _M0FPC14json13first__escape(str, escape_slash);
+  if (first === str.length) {
+    buf.val = `${buf.val}${str}`;
+    return undefined;
+  }
+  let run_start = 0;
+  const _bind = str.length;
+  let _tmp = first;
+  while (true) {
+    const i = _tmp;
+    if (i < _bind) {
+      const code = str.charCodeAt(i);
+      if (code === 34 || (code === 92 || (code < 32 || escape_slash && code === 47))) {
+        const _bind$2 = run_start;
+        const _bind$3 = str.length;
+        const _bind$4 = _M0MPC16string6String28unsafe__exact__start__offset(str, 0, _bind$3, _bind$2);
+        const _bind$5 = _M0MPC16string6String26unsafe__exact__end__offset(str, 0, _bind$4, _bind$3, i);
+        _M0IPB13StringBuilderPB6Logger11write__view(buf, new _M0TPC16string10StringView(str, _bind$4, _bind$5));
+        _M0FPC14json13write__escape(buf, code);
+        run_start = i + 1 | 0;
+      }
+      _tmp = i + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  const _bind$2 = run_start;
+  const _bind$3 = str.length;
+  const _bind$4 = _M0MPC16string6String28unsafe__exact__start__offset(str, 0, _bind$3, _bind$2);
+  _M0IPB13StringBuilderPB6Logger11write__view(buf, new _M0TPC16string10StringView(str, _bind$4, _bind$3));
+}
+function _M0FPC14json13write__indent(buf, cache, level, indent) {
+  while (true) {
+    if (cache.len <= level) {
+      if (cache.len >= 1) {
+        const _bind = cache.len - 1 | 0;
+        const _last = cache.buf[_bind];
+        _M0MPC15array5Array4pushGRP25local7moonsrt3CueE(cache, `${_last}${_M0MPC16string6String6repeat(" ", indent)}`);
+      } else {
+        _M0MPC15array5Array4pushGRP25local7moonsrt3CueE(cache, "\n");
+      }
+      continue;
+    } else {
+      break;
+    }
+  }
+  if (level < 0 || level >= cache.len) {
+    $panic();
+  }
+  const _p = cache.buf[level];
+  buf.val = `${buf.val}${_p}`;
+}
+function _M0MPC14json4Json17stringify_2einner(self, escape_slash, indent, replacer) {
+  const buf = _M0MPB13StringBuilder21StringBuilder_2einner(0);
+  const indent_cache = new _M0TPB5ArrayGsE([], 0);
+  const stack = new _M0TPB5ArrayGRPC14json10WriteFrameE([], 0);
+  let depth = 0;
+  let _tmp = self;
+  _L: while (true) {
+    const x = _tmp;
+    if (x === undefined) {
+      if (stack.len === 0) {
+        break;
+      } else {
+        const _bind = stack.len - 1 | 0;
+        const _x = stack.buf[_bind];
+        if (_x.$tag === 0) {
+          const _Array = _x;
+          const _arr = _Array._0;
+          const _i = _Array._1;
+          if (_i < _arr.len) {
+            if (_i < 0 || _i >= _arr.len) {
+              $panic();
+            }
+            const element = _arr.buf[_i];
+            _Array._1 = _i + 1 | 0;
+            if (_i > 0) {
+              _M0IPB13StringBuilderPB6Logger11write__char(buf, 44);
+              if (indent > 0) {
+                _M0FPC14json13write__indent(buf, indent_cache, depth, indent);
+              }
+            }
+            _tmp = element;
+            continue;
+          } else {
+            depth = depth - 1 | 0;
+            _M0MPC15array5Array3popGRPC14json10WriteFrameE(stack);
+            if (indent > 0) {
+              _M0FPC14json13write__indent(buf, indent_cache, depth, indent);
+            }
+            _M0IPB13StringBuilderPB6Logger11write__char(buf, 93);
+            _tmp = undefined;
+            continue;
+          }
+        } else {
+          const _Object = _x;
+          const _iterator = _Object._0;
+          const _first = _Object._1;
+          const _bind$2 = _M0MPB4Iter4nextGUsRPC14json4JsonEE(_iterator);
+          if (_bind$2 === undefined) {
+            depth = depth - 1 | 0;
+            _M0MPC15array5Array3popGRPC14json10WriteFrameE(stack);
+            if (indent > 0 && !_first) {
+              _M0FPC14json13write__indent(buf, indent_cache, depth, indent);
+            }
+            _M0IPB13StringBuilderPB6Logger11write__char(buf, 125);
+            _tmp = undefined;
+            continue;
+          } else {
+            const _Some = _bind$2;
+            const _x$2 = _Some;
+            const _k = _x$2._0;
+            const _v = _x$2._1;
+            let v2 = _v;
+            if (replacer === undefined) {
+            } else {
+              const _Some$2 = replacer;
+              const _replacer = _Some$2;
+              const _func = _replacer.f;
+              const _bind$3 = _func(_k, _v);
+              if (_bind$3 === undefined) {
+                _tmp = undefined;
+                continue;
+              } else {
+                const _Some$3 = _bind$3;
+                const _v$2 = _Some$3;
+                v2 = _v$2;
+              }
+            }
+            if (!_first) {
+              _M0IPB13StringBuilderPB6Logger11write__char(buf, 44);
+            }
+            if (indent > 0) {
+              _M0FPC14json13write__indent(buf, indent_cache, depth, indent);
+            }
+            _M0IPB13StringBuilderPB6Logger11write__char(buf, 34);
+            _M0FPC14json14write__escaped(buf, _k, escape_slash);
+            const _p = "\":";
+            buf.val = `${buf.val}${_p}`;
+            if (indent > 0) {
+              _M0IPB13StringBuilderPB6Logger11write__char(buf, 32);
+            }
+            _Object._1 = false;
+            _tmp = v2;
+            continue;
+          }
+        }
+      }
+    } else {
+      const _Some = x;
+      const _value = _Some;
+      switch (_value.$tag) {
+        case 6: {
+          const _Object = _value;
+          const _members = _Object._0;
+          if (_members.size === 0) {
+            const _p = "{}";
+            buf.val = `${buf.val}${_p}`;
+          } else {
+            depth = depth + 1 | 0;
+            _M0IPB13StringBuilderPB6Logger11write__char(buf, 123);
+            _M0MPC15array5Array4pushGRP25local7moonsrt3CueE(stack, new _M0DTPC14json10WriteFrame6Object(_M0MPB3Map4iterGsRPC14json4JsonE(_members), true));
+          }
+          break;
+        }
+        case 5: {
+          const _Array = _value;
+          const _arr = _Array._0;
+          if (_arr.len === 0) {
+            const _p = "[]";
+            buf.val = `${buf.val}${_p}`;
+          } else {
+            depth = depth + 1 | 0;
+            _M0IPB13StringBuilderPB6Logger11write__char(buf, 91);
+            if (indent > 0) {
+              _M0FPC14json13write__indent(buf, indent_cache, depth, indent);
+            }
+            _M0MPC15array5Array4pushGRP25local7moonsrt3CueE(stack, new _M0DTPC14json10WriteFrame5Array(_arr, 0));
+          }
+          break;
+        }
+        case 4: {
+          const _String = _value;
+          const _s = _String._0;
+          _M0IPB13StringBuilderPB6Logger11write__char(buf, 34);
+          _M0FPC14json14write__escaped(buf, _s, escape_slash);
+          _M0IPB13StringBuilderPB6Logger11write__char(buf, 34);
+          break;
+        }
+        case 3: {
+          const _Number = _value;
+          const _n = _Number._0;
+          const _repr = _Number._1;
+          if (_repr === undefined) {
+            if (!(_n >= _M0FPB18double__min__value && _n <= _M0FPB18double__max__value)) {
+              _tmp = _M0MPC14json4Json4JsonGdE(_n);
+              continue _L;
+            } else {
+              _M0MPB13StringBuilder13write__objectGdE(buf, _n);
+            }
+          } else {
+            const _Some$2 = _repr;
+            const _r = _Some$2;
+            buf.val = `${buf.val}${_r}`;
+          }
+          break;
+        }
+        case 1: {
+          const _p = "true";
+          buf.val = `${buf.val}${_p}`;
+          break;
+        }
+        case 2: {
+          const _p$2 = "false";
+          buf.val = `${buf.val}${_p$2}`;
+          break;
+        }
+        default: {
+          const _p$3 = "null";
+          buf.val = `${buf.val}${_p$3}`;
+        }
+      }
+      _tmp = undefined;
+      continue;
+    }
+  }
+  return buf.val;
+}
+function _M0IP25local7moonsrt5IssuePC14json6ToJson8to__json(_x_121) {
+  const _bind = [];
+  const $36$map = _M0MPB3Map3MapGsRPC14json4JsonE(new _M0TPB9ArrayViewGUsRPC14json4JsonEE(_bind, 0, 0), undefined);
+  _M0MPB3Map3setGsRPC14json4JsonE($36$map, "line", _M0IPC13int3IntPC14json6ToJson8to__json(_x_121.line));
+  const _p = _x_121.code;
+  _M0MPB3Map3setGsRPC14json4JsonE($36$map, "code", new _M0DTPC14json4Json6String(_p));
+  return new _M0DTPC14json4Json6Object($36$map);
+}
+function _M0IP25local7moonsrt4ScanPC14json6ToJson8to__json(_x_115) {
+  const _bind = [];
+  const $36$map = _M0MPB3Map3MapGsRPC14json4JsonE(new _M0TPB9ArrayViewGUsRPC14json4JsonEE(_bind, 0, 0), undefined);
+  _M0MPB3Map3setGsRPC14json4JsonE($36$map, "cues", _M0IPC15array5ArrayPC14json6ToJson8to__jsonGRP25local7moonsrt3CueE(_x_115.cues));
+  _M0MPB3Map3setGsRPC14json4JsonE($36$map, "issues", _M0IPC15array5ArrayPC14json6ToJson8to__jsonGRP25local7moonsrt5IssueE(_x_115.issues));
+  return new _M0DTPC14json4Json6Object($36$map);
+}
+function _M0IP25local7moonsrt3CuePC14json6ToJson8to__json(_x_109) {
+  const _bind = [];
+  const $36$map = _M0MPB3Map3MapGsRPC14json4JsonE(new _M0TPB9ArrayViewGUsRPC14json4JsonEE(_bind, 0, 0), undefined);
+  _M0MPB3Map3setGsRPC14json4JsonE($36$map, "line", _M0IPC13int3IntPC14json6ToJson8to__json(_x_109.line));
+  const _p = _x_109.id;
+  _M0MPB3Map3setGsRPC14json4JsonE($36$map, "id", new _M0DTPC14json4Json6String(_p));
+  _M0MPB3Map3setGsRPC14json4JsonE($36$map, "start_ms", _M0IPC13int3IntPC14json6ToJson8to__json(_x_109.start_ms));
+  _M0MPB3Map3setGsRPC14json4JsonE($36$map, "end_ms", _M0IPC13int3IntPC14json6ToJson8to__json(_x_109.end_ms));
+  _M0MPB3Map3setGsRPC14json4JsonE($36$map, "start_at", _M0IPC13int3IntPC14json6ToJson8to__json(_x_109.start_at));
+  _M0MPB3Map3setGsRPC14json4JsonE($36$map, "end_at", _M0IPC13int3IntPC14json6ToJson8to__json(_x_109.end_at));
+  return new _M0DTPC14json4Json6Object($36$map);
+}
+function _M0IP25local7moonsrt6ReportPC14json6ToJson8to__json(_x_106) {
+  const _bind = [];
+  const $36$map = _M0MPB3Map3MapGsRPC14json4JsonE(new _M0TPB9ArrayViewGUsRPC14json4JsonEE(_bind, 0, 0), undefined);
+  _M0MPB3Map3setGsRPC14json4JsonE($36$map, "ok", _M0IPC14bool4BoolPC14json6ToJson8to__json(_x_106.ok));
+  const _p = _x_106.output;
+  _M0MPB3Map3setGsRPC14json4JsonE($36$map, "output", new _M0DTPC14json4Json6String(_p));
+  _M0MPB3Map3setGsRPC14json4JsonE($36$map, "total", _M0IPC13int3IntPC14json6ToJson8to__json(_x_106.total));
+  _M0MPB3Map3setGsRPC14json4JsonE($36$map, "changed", _M0IPC13int3IntPC14json6ToJson8to__json(_x_106.changed));
+  _M0MPB3Map3setGsRPC14json4JsonE($36$map, "max_drift_ms", _M0IPC13int3IntPC14json6ToJson8to__json(_x_106.max_drift_ms));
+  _M0MPB3Map3setGsRPC14json4JsonE($36$map, "issues", _M0IPC15array5ArrayPC14json6ToJson8to__jsonGRP25local7moonsrt5IssueE(_x_106.issues));
+  _M0MPB3Map3setGsRPC14json4JsonE($36$map, "edits", _M0IPC15array5ArrayPC14json6ToJson8to__jsonGRP25local7moonsrt4EditE(_x_106.edits));
+  return new _M0DTPC14json4Json6Object($36$map);
+}
+function _M0IP25local7moonsrt4EditPC14json6ToJson8to__json(_x_103) {
+  const _bind = [];
+  const $36$map = _M0MPB3Map3MapGsRPC14json4JsonE(new _M0TPB9ArrayViewGUsRPC14json4JsonEE(_bind, 0, 0), undefined);
+  _M0MPB3Map3setGsRPC14json4JsonE($36$map, "line", _M0IPC13int3IntPC14json6ToJson8to__json(_x_103.line));
+  const _p = _x_103.id;
+  _M0MPB3Map3setGsRPC14json4JsonE($36$map, "id", new _M0DTPC14json4Json6String(_p));
+  _M0MPB3Map3setGsRPC14json4JsonE($36$map, "before_start", _M0IPC13int3IntPC14json6ToJson8to__json(_x_103.before_start));
+  _M0MPB3Map3setGsRPC14json4JsonE($36$map, "before_end", _M0IPC13int3IntPC14json6ToJson8to__json(_x_103.before_end));
+  _M0MPB3Map3setGsRPC14json4JsonE($36$map, "after_start", _M0IPC13int3IntPC14json6ToJson8to__json(_x_103.after_start));
+  _M0MPB3Map3setGsRPC14json4JsonE($36$map, "after_end", _M0IPC13int3IntPC14json6ToJson8to__json(_x_103.after_end));
+  _M0MPB3Map3setGsRPC14json4JsonE($36$map, "reasons", _M0IPC15array5ArrayPC14json6ToJson8to__jsonGsE(_x_103.reasons));
+  return new _M0DTPC14json4Json6Object($36$map);
+}
+function _M0FP25local7moonsrt6reject(input, total, drift, issues) {
+  return new _M0TP25local7moonsrt6Report(false, input, total, 0, drift, issues, new _M0TPB5ArrayGRP25local7moonsrt4EditE([], 0));
+}
+function _M0FP25local7moonsrt11parse__time(value) {
+  if ((value.end - value.start | 0) !== 12) {
+    return undefined;
+  }
+  let total = 0;
+  let acc = 0;
+  let _tmp = 0;
+  while (true) {
+    const i = _tmp;
+    if (i < 12) {
+      if (i < 0 || i >= (value.end - value.start | 0)) {
+        $panic();
+      }
+      const code = value.str.charCodeAt(value.start + i | 0);
+      if (i === 2 || (i === 5 || i === 8)) {
+        if (i === 8 && (code !== 44 && code !== 46) || i !== 8 && code !== 58) {
+          return undefined;
+        }
+        if (i > 2 && acc >= 60) {
+          return undefined;
+        }
+        total = (Math.imul(total, 60) | 0) + acc | 0;
+        acc = 0;
+      } else {
+        if (code < 48 || code > 57) {
+          return undefined;
+        }
+        acc = ((Math.imul(acc, 10) | 0) + code | 0) - 48 | 0;
+      }
+      _tmp = i + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  return (Math.imul(total, 1000) | 0) + acc | 0;
+}
+function _M0FP25local7moonsrt6spaces(raw, at) {
+  let i = at;
+  while (true) {
+    let _tmp;
+    if (i < (raw.end - raw.start | 0)) {
+      let _tmp$2;
+      const _bind = i;
+      if (_bind < 0 || _bind >= (raw.end - raw.start | 0)) {
+        $panic();
+      }
+      if (raw.str.charCodeAt(raw.start + _bind | 0) === 9) {
+        _tmp$2 = true;
+      } else {
+        const _bind$2 = i;
+        if (_bind$2 < 0 || _bind$2 >= (raw.end - raw.start | 0)) {
+          $panic();
+        }
+        _tmp$2 = raw.str.charCodeAt(raw.start + _bind$2 | 0) === 32;
+      }
+      _tmp = _tmp$2;
+    } else {
+      _tmp = false;
+    }
+    if (_tmp) {
+      i = i + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  return i;
+}
+function _M0FP25local7moonsrt6fields(raw) {
+  if ((raw.end - raw.start | 0) < 27) {
+    return undefined;
+  }
+  const arrow = _M0FP25local7moonsrt6spaces(raw, 12);
+  let _tmp;
+  if ((arrow + 3 | 0) > (raw.end - raw.start | 0)) {
+    _tmp = true;
+  } else {
+    const _bind = arrow + 3 | 0;
+    const _bind$2 = raw.str;
+    const _bind$3 = raw.start;
+    const _bind$4 = raw.end;
+    const _bind$5 = _M0MPC16string6String28unsafe__clamp__start__offset(_bind$2, _bind$3, _bind$4, arrow);
+    const _bind$6 = _M0MPC16string6String26unsafe__clamp__end__offset(_bind$2, _bind$3, _bind$5, _bind$4, _bind);
+    _tmp = _M0IP016_24default__implPB2Eq10not__equalGRPC16string10StringViewE(new _M0TPC16string10StringView(_bind$2, _bind$5, _bind$6), _M0FP25local7moonsrt6fieldsN6recordS802);
+  }
+  if (_tmp) {
+    return undefined;
+  }
+  const right = _M0FP25local7moonsrt6spaces(raw, arrow + 3 | 0);
+  const tail = right + 12 | 0;
+  let _tmp$2;
+  if (tail > (raw.end - raw.start | 0)) {
+    _tmp$2 = true;
+  } else {
+    let _tmp$3;
+    if (tail < (raw.end - raw.start | 0) && _M0FP25local7moonsrt6spaces(raw, tail) === tail) {
+      _tmp$3 = true;
+    } else {
+      const _bind = raw.str;
+      const _bind$2 = raw.start;
+      const _bind$3 = raw.end;
+      const _bind$4 = _M0MPC16string6String28unsafe__clamp__start__offset(_bind, _bind$2, _bind$3, tail);
+      _tmp$3 = _M0MPC16string10StringView8contains(new _M0TPC16string10StringView(_bind, _bind$4, _bind$3), _M0FP25local7moonsrt6fieldsN6recordS803);
+    }
+    _tmp$2 = _tmp$3;
+  }
+  if (_tmp$2) {
+    return undefined;
+  }
+  const _bind = raw.str;
+  const _bind$2 = raw.start;
+  const _bind$3 = raw.end;
+  const _bind$4 = _M0MPC16string6String26unsafe__clamp__end__offset(_bind, _bind$2, _bind$2, _bind$3, 12);
+  const _bind$5 = _M0FP25local7moonsrt11parse__time(new _M0TPC16string10StringView(_bind, _bind$2, _bind$4));
+  if (_bind$5 === undefined) {
+    return undefined;
+  } else {
+    const _Some = _bind$5;
+    const _from = _Some;
+    const _bind$6 = raw.str;
+    const _bind$7 = raw.start;
+    const _bind$8 = raw.end;
+    const _bind$9 = _M0MPC16string6String28unsafe__clamp__start__offset(_bind$6, _bind$7, _bind$8, right);
+    const _bind$10 = _M0MPC16string6String26unsafe__clamp__end__offset(_bind$6, _bind$7, _bind$9, _bind$8, tail);
+    const _bind$11 = _M0FP25local7moonsrt11parse__time(new _M0TPC16string10StringView(_bind$6, _bind$9, _bind$10));
+    if (_bind$11 === undefined) {
+      return undefined;
+    } else {
+      const _Some$2 = _bind$11;
+      const _to = _Some$2;
+      return { _0: _from, _1: _to, _2: right };
+    }
+  }
+}
+function _M0FP25local7moonsrt6is__id(raw) {
+  const _bind = raw.end - raw.start | 0;
+  let _tmp = 0;
+  while (true) {
+    const _ = _tmp;
+    if (_ < _bind) {
+      const c = raw.str.charCodeAt(raw.start + _ | 0);
+      if (c < 48 || c > 57) {
+        return false;
+      }
+      _tmp = _ + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  return !((raw.end - raw.start | 0) === 0);
+}
+function _M0FP25local7moonsrt5spans(source) {
+  const out = new _M0TPB5ArrayGRP25local7moonsrt4SpanE([], 0);
+  const n = source.length;
+  let pos = n > 0 && (0 >>> 0 < source.length ? source.charCodeAt(0) : $oob()) === 65279 ? 1 : 0;
+  while (true) {
+    if (pos < n) {
+      let lo = pos;
+      while (true) {
+        let _tmp;
+        if (pos < n) {
+          let _tmp$2;
+          const _tmp$3 = pos;
+          if ((_tmp$3 >>> 0 < source.length ? source.charCodeAt(_tmp$3) : $oob()) !== 13) {
+            const _tmp$4 = pos;
+            _tmp$2 = (_tmp$4 >>> 0 < source.length ? source.charCodeAt(_tmp$4) : $oob()) !== 10;
+          } else {
+            _tmp$2 = false;
+          }
+          _tmp = _tmp$2;
+        } else {
+          _tmp = false;
+        }
+        if (_tmp) {
+          pos = pos + 1 | 0;
+          continue;
+        } else {
+          break;
+        }
+      }
+      let hi = pos;
+      while (true) {
+        let _tmp;
+        if (lo < hi) {
+          let _tmp$2;
+          const _tmp$3 = lo;
+          if ((_tmp$3 >>> 0 < source.length ? source.charCodeAt(_tmp$3) : $oob()) === 32) {
+            _tmp$2 = true;
+          } else {
+            const _tmp$4 = lo;
+            _tmp$2 = (_tmp$4 >>> 0 < source.length ? source.charCodeAt(_tmp$4) : $oob()) === 9;
+          }
+          _tmp = _tmp$2;
+        } else {
+          _tmp = false;
+        }
+        if (_tmp) {
+          lo = lo + 1 | 0;
+          continue;
+        } else {
+          break;
+        }
+      }
+      while (true) {
+        let _tmp;
+        if (hi > lo) {
+          let _tmp$2;
+          const _tmp$3 = hi - 1 | 0;
+          if ((_tmp$3 >>> 0 < source.length ? source.charCodeAt(_tmp$3) : $oob()) === 32) {
+            _tmp$2 = true;
+          } else {
+            const _tmp$4 = hi - 1 | 0;
+            _tmp$2 = (_tmp$4 >>> 0 < source.length ? source.charCodeAt(_tmp$4) : $oob()) === 9;
+          }
+          _tmp = _tmp$2;
+        } else {
+          _tmp = false;
+        }
+        if (_tmp) {
+          hi = hi - 1 | 0;
+          continue;
+        } else {
+          break;
+        }
+      }
+      _M0MPC15array5Array4pushGRP25local7moonsrt3CueE(out, new _M0TP25local7moonsrt4Span(lo, hi));
+      let _tmp;
+      if (pos < n) {
+        const _tmp$2 = pos;
+        _tmp = (_tmp$2 >>> 0 < source.length ? source.charCodeAt(_tmp$2) : $oob()) === 13;
+      } else {
+        _tmp = false;
+      }
+      if (_tmp) {
+        pos = pos + 1 | 0;
+      }
+      let _tmp$2;
+      if (pos < n) {
+        const _tmp$3 = pos;
+        _tmp$2 = (_tmp$3 >>> 0 < source.length ? source.charCodeAt(_tmp$3) : $oob()) === 10;
+      } else {
+        _tmp$2 = false;
+      }
+      if (_tmp$2) {
+        pos = pos + 1 | 0;
+      }
+      continue;
+    } else {
+      break;
+    }
+  }
+  return out;
+}
+function _M0FP25local7moonsrt4scan(source) {
+  const lines = _M0FP25local7moonsrt5spans(source);
+  const cues = new _M0TPB5ArrayGRP25local7moonsrt3CueE([], 0);
+  const issues = new _M0TPB5ArrayGRP25local7moonsrt5IssueE([], 0);
+  let pos = 0;
+  while (true) {
+    if (pos < lines.len) {
+      const first = pos;
+      while (true) {
+        let _tmp;
+        if (pos < lines.len) {
+          const _bind = pos;
+          if (_bind < 0 || _bind >= lines.len) {
+            $panic();
+          }
+          const _tmp$2 = lines.buf[_bind].lo;
+          const _bind$2 = pos;
+          if (_bind$2 < 0 || _bind$2 >= lines.len) {
+            $panic();
+          }
+          _tmp = _tmp$2 < lines.buf[_bind$2].hi;
+        } else {
+          _tmp = false;
+        }
+        if (_tmp) {
+          pos = pos + 1 | 0;
+          continue;
+        } else {
+          break;
+        }
+      }
+      const last = pos;
+      pos = pos + 1 | 0;
+      if (last === first) {
+        continue;
+      }
+      if (first < 0 || first >= lines.len) {
+        $panic();
+      }
+      const _bind = lines.buf[first].lo;
+      if (first < 0 || first >= lines.len) {
+        $panic();
+      }
+      const _bind$2 = lines.buf[first].hi;
+      const _bind$3 = source.length;
+      const _bind$4 = _M0MPC16string6String28unsafe__clamp__start__offset(source, 0, _bind$3, _bind);
+      const _bind$5 = _M0MPC16string6String26unsafe__clamp__end__offset(source, 0, _bind$4, _bind$3, _bind$2);
+      const id = new _M0TPC16string10StringView(source, _bind$4, _bind$5);
+      if (!_M0FP25local7moonsrt6is__id(id)) {
+        _M0MPC15array5Array4pushGRP25local7moonsrt3CueE(issues, new _M0TP25local7moonsrt5Issue(first + 1 | 0, "bad_index"));
+        continue;
+      }
+      if (last === (first + 1 | 0)) {
+        _M0MPC15array5Array4pushGRP25local7moonsrt3CueE(issues, new _M0TP25local7moonsrt5Issue(first + 1 | 0, "bad_time"));
+        continue;
+      }
+      const line = first + 2 | 0;
+      const _bind$6 = first + 1 | 0;
+      if (_bind$6 < 0 || _bind$6 >= lines.len) {
+        $panic();
+      }
+      const timing = lines.buf[_bind$6];
+      const _bind$7 = timing.lo;
+      const _bind$8 = timing.hi;
+      const _bind$9 = source.length;
+      const _bind$10 = _M0MPC16string6String28unsafe__clamp__start__offset(source, 0, _bind$9, _bind$7);
+      const _bind$11 = _M0MPC16string6String26unsafe__clamp__end__offset(source, 0, _bind$10, _bind$9, _bind$8);
+      const _bind$12 = _M0FP25local7moonsrt6fields(new _M0TPC16string10StringView(source, _bind$10, _bind$11));
+      if (_bind$12 === undefined) {
+        _M0MPC15array5Array4pushGRP25local7moonsrt3CueE(issues, new _M0TP25local7moonsrt5Issue(line, "bad_time"));
+        continue;
+      } else {
+        const _Some = _bind$12;
+        const _x = _Some;
+        const _a = _x._0;
+        const _b = _x._1;
+        const _offset = _x._2;
+        if (last === (first + 2 | 0)) {
+          _M0MPC15array5Array4pushGRP25local7moonsrt3CueE(issues, new _M0TP25local7moonsrt5Issue(line, "missing_text"));
+          continue;
+        }
+        const _bind$13 = first + 2 | 0;
+        let _tmp = _bind$13;
+        while (true) {
+          const i = _tmp;
+          if (i < last) {
+            if (i < 0 || i >= lines.len) {
+              $panic();
+            }
+            const _bind$14 = lines.buf[i].lo;
+            if (i < 0 || i >= lines.len) {
+              $panic();
+            }
+            const _bind$15 = lines.buf[i].hi;
+            const _bind$16 = source.length;
+            const _bind$17 = _M0MPC16string6String28unsafe__clamp__start__offset(source, 0, _bind$16, _bind$14);
+            const _bind$18 = _M0MPC16string6String26unsafe__clamp__end__offset(source, 0, _bind$17, _bind$16, _bind$15);
+            const body = new _M0TPC16string10StringView(source, _bind$17, _bind$18);
+            if (_M0MPC16string10StringView8contains(body, _M0FP25local7moonsrt4scanN6recordS848)) {
+              _L: {
+                _L$2: {
+                  const _bind$19 = _M0FP25local7moonsrt6fields(body);
+                  if (_bind$19 === undefined) {
+                    if (i > (first + 2 | 0)) {
+                      const _bind$20 = i - 1 | 0;
+                      if (_bind$20 < 0 || _bind$20 >= lines.len) {
+                        $panic();
+                      }
+                      const _bind$21 = lines.buf[_bind$20].lo;
+                      const _bind$22 = i - 1 | 0;
+                      if (_bind$22 < 0 || _bind$22 >= lines.len) {
+                        $panic();
+                      }
+                      const _bind$23 = lines.buf[_bind$22].hi;
+                      const _bind$24 = source.length;
+                      const _bind$25 = _M0MPC16string6String28unsafe__clamp__start__offset(source, 0, _bind$24, _bind$21);
+                      const _bind$26 = _M0MPC16string6String26unsafe__clamp__end__offset(source, 0, _bind$25, _bind$24, _bind$23);
+                      if (_M0FP25local7moonsrt6is__id(new _M0TPC16string10StringView(source, _bind$25, _bind$26))) {
+                        break _L$2;
+                      }
+                    }
+                  } else {
+                    break _L$2;
+                  }
+                  break _L;
+                }
+                _M0MPC15array5Array4pushGRP25local7moonsrt3CueE(issues, new _M0TP25local7moonsrt5Issue(i + 1 | 0, "missing_separator"));
+                break;
+              }
+            }
+            _tmp = i + 1 | 0;
+            continue;
+          } else {
+            break;
+          }
+        }
+        _M0MPC15array5Array4pushGRP25local7moonsrt3CueE(cues, new _M0TP25local7moonsrt3Cue(line, _M0MPC16string10StringView9to__owned(id), _a, _b, timing.lo, timing.lo + _offset | 0));
+      }
+      continue;
+    } else {
+      break;
+    }
+  }
+  if (cues.len === 0 && issues.len === 0) {
+    _M0MPC15array5Array4pushGRP25local7moonsrt3CueE(issues, _M0FP25local7moonsrt4scanN6recordS849);
+  }
+  return new _M0TP25local7moonsrt4Scan(cues, issues);
+}
+function _M0FP25local7moonsrt11two__digits(n) {
+  if (n < 10) {
+    const _string_builder = _M0MPB13StringBuilder21StringBuilder_2einner(8);
+    const _p = "0";
+    _string_builder.val = `${_string_builder.val}${_p}`;
+    _M0MPB13StringBuilder13write__objectGiE(_string_builder, n);
+    return _string_builder.val;
+  } else {
+    return _M0MPC13int3Int18to__string_2einner(n, 10);
+  }
+}
+function _M0FP25local7moonsrt9timestamp(ms, dot) {
+  const hours = _M0FP25local7moonsrt11two__digits(ms / 3600000 | 0);
+  const minutes = _M0FP25local7moonsrt11two__digits((ms / 60000 | 0) % 60 | 0);
+  const seconds = _M0FP25local7moonsrt11two__digits((ms / 1000 | 0) % 60 | 0);
+  const fraction = ms % 1000 | 0;
+  const _string_builder = _M0MPB13StringBuilder21StringBuilder_2einner(8);
+  _M0MPB13StringBuilder13write__objectGiE(_string_builder, fraction / 100 | 0);
+  _M0MPB13StringBuilder13write__objectGsE(_string_builder, _M0FP25local7moonsrt11two__digits(fraction % 100 | 0));
+  const rest = _string_builder.val;
+  const sep = dot ? "." : ",";
+  const _string_builder$2 = _M0MPB13StringBuilder21StringBuilder_2einner(8);
+  _M0MPB13StringBuilder13write__objectGsE(_string_builder$2, hours);
+  const _p = ":";
+  _string_builder$2.val = `${_string_builder$2.val}${_p}`;
+  _M0MPB13StringBuilder13write__objectGsE(_string_builder$2, minutes);
+  const _p$2 = ":";
+  _string_builder$2.val = `${_string_builder$2.val}${_p$2}`;
+  _M0MPB13StringBuilder13write__objectGsE(_string_builder$2, seconds);
+  _M0MPB13StringBuilder13write__objectGsE(_string_builder$2, sep);
+  _M0MPB13StringBuilder13write__objectGsE(_string_builder$2, rest);
+  return _string_builder$2.val;
+}
+function _M0FP25local7moonsrt14repair_2einner(input, min_duration_ms, gap_ms, shift_ms, max_drift_ms) {
+  if (min_duration_ms < 1 || (min_duration_ms > 3600000 || (gap_ms < 0 || (gap_ms > 3600000 || (shift_ms < -359999999 || (shift_ms > 359999999 || (max_drift_ms < -1 || max_drift_ms > 359999999))))))) {
+    return _M0FP25local7moonsrt6reject(input, 0, 0, new _M0TPB5ArrayGRP25local7moonsrt5IssueE([_M0FP25local7moonsrt14repair_2einnerN6recordS911], 1));
+  }
+  const data = _M0FP25local7moonsrt4scan(input);
+  const total = data.cues.len;
+  const _p = data.issues;
+  if (!(_p.len === 0)) {
+    return _M0FP25local7moonsrt6reject(input, total, 0, data.issues);
+  }
+  const out = _M0MPB13StringBuilder21StringBuilder_2einner(8);
+  const edits = new _M0TPB5ArrayGRP25local7moonsrt4EditE([], 0);
+  let copied = 0;
+  let previous = -gap_ms | 0;
+  let max_drift = 0;
+  const violations = new _M0TPB5ArrayGRP25local7moonsrt5IssueE([], 0);
+  const _bind = data.cues;
+  const _bind$2 = _bind.len;
+  const _bind$3 = _bind.buf;
+  let _tmp = 0;
+  while (true) {
+    const _ = _tmp;
+    if (_ < _bind$2) {
+      const c = _bind$3[_];
+      _L: {
+        const reasons = new _M0TPB5ArrayGsE([], 0);
+        if (c.end_ms < c.start_ms) {
+          _M0MPC15array5Array4pushGRP25local7moonsrt3CueE(reasons, "reversed");
+        }
+        if (shift_ms !== 0) {
+          _M0MPC15array5Array4pushGRP25local7moonsrt3CueE(reasons, "shift");
+        }
+        const _p$2 = c.start_ms;
+        const _p$3 = c.end_ms;
+        const target_start = (_p$2 < _p$3 ? _p$2 : _p$3) + shift_ms | 0;
+        const _p$4 = c.start_ms;
+        const _p$5 = c.end_ms;
+        const target_end = (_p$4 > _p$5 ? _p$4 : _p$5) + shift_ms | 0;
+        const duration = target_end - target_start | 0;
+        if (duration < min_duration_ms) {
+          _M0MPC15array5Array4pushGRP25local7moonsrt3CueE(reasons, "short");
+        }
+        if (target_start < 0) {
+          _M0MPC15array5Array4pushGRP25local7moonsrt3CueE(reasons, "clamp");
+        }
+        const proposed = target_start > 0 ? target_start : 0;
+        if (proposed < previous) {
+          _M0MPC15array5Array4pushGRP25local7moonsrt3CueE(reasons, "overlap");
+        } else {
+          if (proposed < (previous + gap_ms | 0)) {
+            _M0MPC15array5Array4pushGRP25local7moonsrt3CueE(reasons, "gap");
+          }
+        }
+        const _p$6 = previous + gap_ms | 0;
+        const a = proposed > _p$6 ? proposed : _p$6;
+        const b = a + (duration > min_duration_ms ? duration : min_duration_ms) | 0;
+        if (b > 359999999) {
+          _M0MPC15array5Array4pushGRP25local7moonsrt3CueE(violations, new _M0TP25local7moonsrt5Issue(c.line, "range"));
+          return _M0FP25local7moonsrt6reject(input, total, max_drift, violations);
+        }
+        const _p$7 = a - target_start | 0;
+        const _p$8 = b - target_end | 0;
+        const drift = _p$7 > _p$8 ? _p$7 : _p$8;
+        const _p$9 = max_drift;
+        max_drift = _p$9 > drift ? _p$9 : drift;
+        if (max_drift_ms >= 0 && drift > max_drift_ms) {
+          _M0MPC15array5Array4pushGRP25local7moonsrt3CueE(violations, new _M0TP25local7moonsrt5Issue(c.line, "drift_limit"));
+        }
+        previous = b;
+        if (a === c.start_ms && b === c.end_ms) {
+          break _L;
+        }
+        _M0MPC15array5Array4pushGRP25local7moonsrt3CueE(edits, new _M0TP25local7moonsrt4Edit(c.line, c.id, c.start_ms, c.end_ms, a, b, reasons));
+        const _bind$4 = copied;
+        const _bind$5 = c.start_at;
+        const _bind$6 = input.length;
+        const _bind$7 = _M0MPC16string6String28unsafe__clamp__start__offset(input, 0, _bind$6, _bind$4);
+        const _bind$8 = _M0MPC16string6String26unsafe__clamp__end__offset(input, 0, _bind$7, _bind$6, _bind$5);
+        _M0IPB13StringBuilderPB6Logger11write__view(out, new _M0TPC16string10StringView(input, _bind$7, _bind$8));
+        const _tmp$2 = c.start_at + 8 | 0;
+        const _p$10 = _M0FP25local7moonsrt9timestamp(a, (_tmp$2 >>> 0 < input.length ? input.charCodeAt(_tmp$2) : $oob()) === 46);
+        out.val = `${out.val}${_p$10}`;
+        const _bind$9 = c.start_at + 12 | 0;
+        const _bind$10 = c.end_at;
+        const _bind$11 = input.length;
+        const _bind$12 = _M0MPC16string6String28unsafe__clamp__start__offset(input, 0, _bind$11, _bind$9);
+        const _bind$13 = _M0MPC16string6String26unsafe__clamp__end__offset(input, 0, _bind$12, _bind$11, _bind$10);
+        _M0IPB13StringBuilderPB6Logger11write__view(out, new _M0TPC16string10StringView(input, _bind$12, _bind$13));
+        const _tmp$3 = c.end_at + 8 | 0;
+        const _p$11 = _M0FP25local7moonsrt9timestamp(b, (_tmp$3 >>> 0 < input.length ? input.charCodeAt(_tmp$3) : $oob()) === 46);
+        out.val = `${out.val}${_p$11}`;
+        copied = c.end_at + 12 | 0;
+        break _L;
+      }
+      _tmp = _ + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  if (!(violations.len === 0)) {
+    return _M0FP25local7moonsrt6reject(input, total, max_drift, violations);
+  }
+  let output;
+  if (edits.len === 0) {
+    output = input;
+  } else {
+    const _bind$4 = copied;
+    const _bind$5 = input.length;
+    const _bind$6 = _M0MPC16string6String28unsafe__clamp__start__offset(input, 0, _bind$5, _bind$4);
+    _M0IPB13StringBuilderPB6Logger11write__view(out, new _M0TPC16string10StringView(input, _bind$6, _bind$5));
+    output = out.val;
+  }
+  return new _M0TP25local7moonsrt6Report(true, output, total, edits.len, max_drift, new _M0TPB5ArrayGRP25local7moonsrt5IssueE([], 0), edits);
+}
+function _M0FP25local7moonsrt9transform(input, min_duration_ms, gap_ms, shift_ms, max_drift_ms) {
+  return _M0MPC14json4Json17stringify_2einner(_M0FPC14json8to__jsonGRP25local7moonsrt6ReportE(_M0FP25local7moonsrt14repair_2einner(input, min_duration_ms, gap_ms, shift_ms, max_drift_ms)), false, 0, undefined);
+}
+function _M0FP25local7moonsrt10scan__json(source) {
+  return _M0MPC14json4Json17stringify_2einner(_M0FPC14json8to__jsonGRP25local7moonsrt4ScanE(_M0FP25local7moonsrt4scan(source)), false, 0, undefined);
+}
+
+return { transform: _M0FP25local7moonsrt9transform, scan: _M0FP25local7moonsrt10scan__json };
+})();
+
+const $ = id => document.getElementById(id);
+const sample = `1
+00:00:00,400 --> 00:00:02,100
+倒计时开始
+
+2
+00:00:01,980 --> 00:00:03,420
+三 二 一
+
+3
+00:00:04,100 --> 00:00:03,890
+点火
+
+4
+00:00:05,000 --> 00:00:07,300
+看 那是我们的第一颗卫星
+
+5
+00:00:07,310 --> 00:00:09,650
+它已经进入轨道了
+`;
+const flags = { reversed: '起止倒置', short: '过短', gap: '间隔不足', overlap: '重叠', shift: '平移', clamp: '负值归零' };
+const messages = {
+  bad_options: '请检查时间设置。', empty: '未检测到有效字幕。', bad_index: '编号应为独立的一行数字。',
+  bad_time: '检查时间格式，例如 00:00:01,000 --> 00:00:02,000。', missing_text: '时间后缺少台词。',
+  missing_separator: '两条字幕之间需要一个空行。', range: '修复后的时间超过 99:59:59,999。',
+  drift_limit: '超出偏移上限。请检查前后字幕，或调整时长、间隔与上限。'
+};
+const controls = ['min', 'gap', 'shift', 'cap'].map($);
+const sizeLimit = 5000000, perPage = 30;
+let text = '', fileName = '', data = null, rows = [], page = 0, only = false, revision = 0;
+function make(tag, value, cls) {
+  const node = document.createElement(tag);
+  if (value !== undefined) node.textContent = value;
+  if (cls) node.className = cls;
+  return node;
+}
+const lines = value => value.split(/\r\n?|\n/);
+const len = value => new TextEncoder().encode(value).length;
+const time = ms => {
+  const pad = (v, n = 2) => String(Math.floor(v)).padStart(n, '0');
+  return pad(ms / 3600000) + ':' + pad(ms / 60000 % 60) + ':' + pad(ms / 1000 % 60) + ',' + pad(ms % 1000, 3);
+};
+function setState(label, type) {
+  $('state').textContent = label;
+  $('state').dataset.type = type;
+}
+function empty(message) {
+  $('list').replaceChildren(make('p', message, 'empty'));
+  $('range').textContent = '';
+  $('nav').hidden = true;
+  document.querySelector('.head').hidden = true;
+}
+function showFailure(message, issues = []) {
+  setState('暂停导出', 'warn');
+  $('notice').hidden = false;
+  $('notice').replaceChildren(make('b', message));
+  for (const { line, code } of issues.slice(0, 8)) {
+    const link = make('button', (line ? `第 ${line} 行 · ` : '') + (messages[code] || code));
+    link.addEventListener('click', () => edit(line));
+    $('notice').append(link);
+  }
+  if (issues.length > 8) $('notice').append(make('p', `另有 ${issues.length - 8} 处，详见报告。`));
+  empty('请修正问题后再预览。原文件不会改变。');
+}
+function cueNode({ cue, edit: e, dialogue }) {
+  const row = make('div', undefined, 'cue');
+  const left = make('div', undefined, 'dialogue');
+  const title = make('div', undefined, 'line');
+  title.append(make('span', '#' + cue.id));
+  for (const key of e?.reasons || []) title.append(make('span', flags[key] || key, 'tag'));
+  left.append(title, document.createTextNode(dialogue));
+  row.append(left);
+  for (const after of [false, true]) {
+    const col = make('div', undefined, after && e ? 'time after' : after ? 'time r' : 'time');
+    const a = after && e ? e.after_start : cue.start_ms;
+    const b = after && e ? e.after_end : cue.end_ms;
+    col.append(make('i', after ? '修复后' : '原时间'), make('span', time(a)), make('span', time(b)));
+    row.append(col);
+  }
+  return row;
+}
+function render() {
+  $('all').setAttribute('aria-pressed', String(!only));
+  $('only').setAttribute('aria-pressed', String(only));
+  if (!data?.ok) return;
+  const view = only ? rows.filter(r => r.edit) : rows;
+  const pages = Math.ceil(view.length / perPage);
+  if (!pages) return empty('所有字幕都满足当前设置，无需调整。');
+  page = Math.max(0, Math.min(page, pages - 1));
+  const start = page * perPage, end = Math.min(start + perPage, view.length);
+  document.querySelector('.head').hidden = false;
+  $('range').textContent = `${start + 1}–${end} / ${view.length} 条`;
+  $('list').replaceChildren(...view.slice(start, end).map(cueNode));
+  $('nav').hidden = pages < 2;
+  $('prev').disabled = page === 0;
+  $('next').disabled = page === pages - 1;
+  $('page').textContent = `${page + 1} / ${pages}`;
+}
+function calculate(err = '') {
+  $('name').textContent = fileName || '未载入文件';
+  const breaks = new Set(text.match(/\r\n?|\n/g));
+  const eol = breaks.size > 1 ? '混合换行' : breaks.has('\r\n') ? 'CRLF' : breaks.has('\r') ? 'CR' : 'LF';
+  $('meta').textContent = text ? `UTF-8${text.startsWith('\uFEFF') ? ' BOM' : ''} · ${eol} · ${(len(text) / 1024).toFixed(1)} KB` : '也可以直接粘贴 SRT 文本';
+  data = null;
+  rows = [];
+  page = 0;
+  $('notice').hidden = true;
+  $('notice').replaceChildren();
+  $('json').disabled = $('save').disabled = true;
+  for (const id of ['total', 'changed', 'drift']) $(id).textContent = '—';
+  $('cap').disabled = $('unlimited').checked;
+  if (err) return showFailure(err);
+  if (!text) {
+    setState('等待导入', 'idle');
+    return empty('加载示例或导入字幕，预览每一处时间变化。');
+  }
+  if (controls.some(x => !x.disabled && !x.validity.valid)) return showFailure('请输入范围内的整数毫秒。');
+  try {
+    const args = controls.map(x => x.disabled ? -1 : x.valueAsNumber);
+    data = JSON.parse(transform(text, ...args));
+    data.options = { min_duration_ms: args[0], gap_ms: args[1], shift_ms: args[2], max_drift_ms: args[3] };
+    $('json').disabled = false;
+    $('total').textContent = data.total;
+    if (!data.ok) return showFailure(`发现 ${data.issues.length} 处问题，点击行号检查原文。`, data.issues);
+    const src = lines(text);
+    const byLine = new Map(data.edits.map(e => [e.line, e]));
+    const cues = JSON.parse(scan(text)).cues;
+    rows = cues.map(cue => {
+      const dialogue = [];
+      for (let i = cue.line; i < src.length && src[i].trim(); i++) dialogue.push(src[i]);
+      return { cue, edit: byLine.get(cue.line), dialogue: dialogue.join('\n') };
+    });
+    $('changed').textContent = data.changed;
+    $('drift').textContent = data.max_drift_ms;
+    $('drift').append(make('small', 'ms'));
+    $('save').disabled = false;
+    setState(data.changed ? '可导出' : '无需修复', 'ok');
+    render();
+  } catch {
+    data = null;
+    $('json').disabled = $('save').disabled = true;
+    showFailure('文件解析失败，请检查内容或尝试拆成较小文件。');
+  }
+}
+function use(value, name, error = '') {
+  revision++;
+  text = value;
+  fileName = name;
+  only = false;
+  calculate(error);
+  render();
+}
+async function read(files) {
+  const ticket = ++revision;
+  const f = files[0];
+  if (files.length !== 1 || !/\.(srt|txt)$/i.test(f.name)) return use('', '', '每次请选择一个 SRT 或 TXT 文件。');
+  if (f.size > sizeLimit || !f.size) return use('', '', '请使用大小在 1 字节到 5 MB 之间的字幕文件。');
+  $('save').disabled = $('json').disabled = true;
+  setState('读取文件', 'idle');
+  try {
+    const buffer = await f.arrayBuffer();
+    if (ticket !== revision) return;
+    const value = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(buffer);
+    if (value.includes('\0')) throw new Error('binary data');
+    use(value, f.name);
+  } catch {
+    if (ticket === revision) use('', '', '无法读取 UTF-8 字幕，请先转换编码并重试。');
+  }
+}
+function edit(line = 0) {
+  $('raw').value = text;
+  $('editinfo').textContent = line ? `已定位到第 ${line} 行` : '在本机编辑';
+  $('edit').showModal();
+  const field = $('raw');
+  field.focus();
+  if (line) {
+    const value = field.value.split('\n');
+    const start = value.slice(0, line - 1).reduce((n, row) => n + row.length + 1, 0);
+    field.setSelectionRange(start, start + (value[line - 1]?.length || 0));
+    field.scrollTop = Math.max(0, (line - 4) * parseFloat(getComputedStyle(field).lineHeight));
+  }
+}
+function save(value, suffix, type) {
+  const anchor = make('a');
+  const url = URL.createObjectURL(new Blob([value], { type }));
+  anchor.download = (fileName.replace(/\.(srt|txt)$/i, '') || 'MoonSRT') + suffix;
+  anchor.href = url;
+  anchor.click();
+  setTimeout(() => URL.revokeObjectURL(url), 30000);
+}
+$('editor').onclick = () => edit();
+$('cancel').onclick = () => $('edit').close();
+$('edit').onclose = () => { $('raw').value = ''; };
+$('apply').onclick = () => {
+  const entered = $('raw').value;
+  const value = entered === text.replace(/\r\n?/g, '\n') ? text : entered.replace(/\n/g, text.match(/\r\n?|\n/)?.[0] || '\n');
+  if (len(value) > sizeLimit || value.includes('\0')) {
+    $('editinfo').textContent = '文本不能含空字符或超过 5 MB。';
+    return;
+  }
+  $('edit').close();
+  use(value, value ? fileName || '粘贴的字幕.srt' : '');
+};
+$('drop').onclick = () => $('file').click();
+$('file').onchange = e => {
+  const files = Array.from(e.target.files);
+  e.target.value = '';
+  if (files.length) read(files);
+};
+document.addEventListener('dragover', e => {
+  if (!e.dataTransfer.types.includes('Files')) return;
+  e.preventDefault();
+  $('drop').classList.add('over');
+});
+document.addEventListener('dragleave', e => { if (!e.relatedTarget) $('drop').classList.remove('over'); });
+document.addEventListener('drop', e => {
+  e.preventDefault();
+  $('drop').classList.remove('over');
+  if (e.dataTransfer.files.length && !$('edit').open) read(Array.from(e.dataTransfer.files));
+});
+$('demo').onclick = () => use(sample, '发射日记 · 示例.srt');
+$('clear').onclick = () => use('', '');
+for (const id of ['all', 'only']) $(id).onclick = () => { only = id === 'only'; page = 0; render(); };
+for (const id of ['prev', 'next']) $(id).onclick = () => { page += id === 'prev' ? -1 : 1; render(); };
+for (const input of [...controls, $('unlimited')]) input.oninput = () => calculate();
+$('reset').onclick = () => {
+  for (const input of controls) input.value = input.defaultValue;
+  $('unlimited').checked = false;
+  calculate();
+};
+$('save').onclick = () => {
+  if (data?.ok) save(data.output, '.fixed.srt', 'text/plain;charset=utf-8');
+};
+$('json').onclick = () => {
+  if (!data) return;
+  const { output, ...report } = data;
+  save(JSON.stringify(report, null, 2) + '\n', '.report.json', 'application/json;charset=utf-8');
+};
+$('demo').click();
+
+</script><pre hidden id="licenses">MIT License
+
+Copyright (c) 2026 MoonSRT contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+
+# Third-party notices
+
+The original MoonSRT parser, repair algorithm, examples and wrappers are MIT licensed. No external subtitle datasets, example footage or ported subtitle code are used.
+
+The generated file `dist/engine.mjs` includes the compiled portions of the [MoonBit standard library](https://github.com/moonbitlang/core) needed by the parser, such as JSON and strings. The build uses the public MoonBit compiler, with no edits to the original standard library.
+
+MoonBit core, copyright 2025–2026 International Digital Economy Academy, is distributed under the [Apache License, Version 2.0](licenses/MoonBit-core.txt). A copy of that license is included in this repository. Keep it when redistributing the compiled artifact.
+
+- [MoonBit download and archive verification](https://www.moonbitlang.com/download/)
+- [Package and linking configuration](https://docs.moonbitlang.com/en/latest/toolchain/moon/package.html)
+
+
+                                 Apache License
+                           Version 2.0, January 2004
+                        http://www.apache.org/licenses/
+
+   TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION
+
+   1. Definitions.
+
+      "License" shall mean the terms and conditions for use, reproduction,
+      and distribution as defined by Sections 1 through 9 of this document.
+
+      "Licensor" shall mean the copyright owner or entity authorized by
+      the copyright owner that is granting the License.
+
+      "Legal Entity" shall mean the union of the acting entity and all
+      other entities that control, are controlled by, or are under common
+      control with that entity. For the purposes of this definition,
+      "control" means (i) the power, direct or indirect, to cause the
+      direction or management of such entity, whether by contract or
+      otherwise, or (ii) ownership of fifty percent (50%) or more of the
+      outstanding shares, or (iii) beneficial ownership of such entity.
+
+      "You" (or "Your") shall mean an individual or Legal Entity
+      exercising permissions granted by this License.
+
+      "Source" form shall mean the preferred form for making modifications,
+      including but not limited to software source code, documentation
+      source, and configuration files.
+
+      "Object" form shall mean any form resulting from mechanical
+      transformation or translation of a Source form, including but
+      not limited to compiled object code, generated documentation,
+      and conversions to other media types.
+
+      "Work" shall mean the work of authorship, whether in Source or
+      Object form, made available under the License, as indicated by a
+      copyright notice that is included in or attached to the work
+      (an example is provided in the Appendix below).
+
+      "Derivative Works" shall mean any work, whether in Source or Object
+      form, that is based on (or derived from) the Work and for which the
+      editorial revisions, annotations, elaborations, or other modifications
+      represent, as a whole, an original work of authorship. For the purposes
+      of this License, Derivative Works shall not include works that remain
+      separable from, or merely link (or bind by name) to the interfaces of,
+      the Work and Derivative Works thereof.
+
+      "Contribution" shall mean any work of authorship, including
+      the original version of the Work and any modifications or additions
+      to that Work or Derivative Works thereof, that is intentionally
+      submitted to Licensor for inclusion in the Work by the copyright owner
+      or by an individual or Legal Entity authorized to submit on behalf of
+      the copyright owner. For the purposes of this definition, "submitted"
+      means any form of electronic, verbal, or written communication sent
+      to the Licensor or its representatives, including but not limited to
+      communication on electronic mailing lists, source code control systems,
+      and issue tracking systems that are managed by, or on behalf of, the
+      Licensor for the purpose of discussing and improving the Work, but
+      excluding communication that is conspicuously marked or otherwise
+      designated in writing by the copyright owner as "Not a Contribution."
+
+      "Contributor" shall mean Licensor and any individual or Legal Entity
+      on behalf of whom a Contribution has been received by Licensor and
+      subsequently incorporated within the Work.
+
+   2. Grant of Copyright License. Subject to the terms and conditions of
+      this License, each Contributor hereby grants to You a perpetual,
+      worldwide, non-exclusive, no-charge, royalty-free, irrevocable
+      copyright license to reproduce, prepare Derivative Works of,
+      publicly display, publicly perform, sublicense, and distribute the
+      Work and such Derivative Works in Source or Object form.
+
+   3. Grant of Patent License. Subject to the terms and conditions of
+      this License, each Contributor hereby grants to You a perpetual,
+      worldwide, non-exclusive, no-charge, royalty-free, irrevocable
+      (except as stated in this section) patent license to make, have made,
+      use, offer to sell, sell, import, and otherwise transfer the Work,
+      where such license applies only to those patent claims licensable
+      by such Contributor that are necessarily infringed by their
+      Contribution(s) alone or by combination of their Contribution(s)
+      with the Work to which such Contribution(s) was submitted. If You
+      institute patent litigation against any entity (including a
+      cross-claim or counterclaim in a lawsuit) alleging that the Work
+      or a Contribution incorporated within the Work constitutes direct
+      or contributory patent infringement, then any patent licenses
+      granted to You under this License for that Work shall terminate
+      as of the date such litigation is filed.
+
+   4. Redistribution. You may reproduce and distribute copies of the
+      Work or Derivative Works thereof in any medium, with or without
+      modifications, and in Source or Object form, provided that You
+      meet the following conditions:
+
+      (a) You must give any other recipients of the Work or
+          Derivative Works a copy of this License; and
+
+      (b) You must cause any modified files to carry prominent notices
+          stating that You changed the files; and
+
+      (c) You must retain, in the Source form of any Derivative Works
+          that You distribute, all copyright, patent, trademark, and
+          attribution notices from the Source form of the Work,
+          excluding those notices that do not pertain to any part of
+          the Derivative Works; and
+
+      (d) If the Work includes a "NOTICE" text file as part of its
+          distribution, then any Derivative Works that You distribute must
+          include a readable copy of the attribution notices contained
+          within such NOTICE file, excluding those notices that do not
+          pertain to any part of the Derivative Works, in at least one
+          of the following places: within a NOTICE text file distributed
+          as part of the Derivative Works; within the Source form or
+          documentation, if provided along with the Derivative Works; or,
+          within a display generated by the Derivative Works, if and
+          wherever such third-party notices normally appear. The contents
+          of the NOTICE file are for informational purposes only and
+          do not modify the License. You may add Your own attribution
+          notices within Derivative Works that You distribute, alongside
+          or as an addendum to the NOTICE text from the Work, provided
+          that such additional attribution notices cannot be construed
+          as modifying the License.
+
+      You may add Your own copyright statement to Your modifications and
+      may provide additional or different license terms and conditions
+      for use, reproduction, or distribution of Your modifications, or
+      for any such Derivative Works as a whole, provided Your use,
+      reproduction, and distribution of the Work otherwise complies with
+      the conditions stated in this License.
+
+   5. Submission of Contributions. Unless You explicitly state otherwise,
+      any Contribution intentionally submitted for inclusion in the Work
+      by You to the Licensor shall be under the terms and conditions of
+      this License, without any additional terms or conditions.
+      Notwithstanding the above, nothing herein shall supersede or modify
+      the terms of any separate license agreement you may have executed
+      with Licensor regarding such Contributions.
+
+   6. Trademarks. This License does not grant permission to use the trade
+      names, trademarks, service marks, or product names of the Licensor,
+      except as required for reasonable and customary use in describing the
+      origin of the Work and reproducing the content of the NOTICE file.
+
+   7. Disclaimer of Warranty. Unless required by applicable law or
+      agreed to in writing, Licensor provides the Work (and each
+      Contributor provides its Contributions) on an "AS IS" BASIS,
+      WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or
+      implied, including, without limitation, any warranties or conditions
+      of TITLE, NON-INFRINGEMENT, MERCHANTABILITY, or FITNESS FOR A
+      PARTICULAR PURPOSE. You are solely responsible for determining the
+      appropriateness of using or redistributing the Work and assume any
+      risks associated with Your exercise of permissions under this License.
+
+   8. Limitation of Liability. In no event and under no legal theory,
+      whether in tort (including negligence), contract, or otherwise,
+      unless required by applicable law (such as deliberate and grossly
+      negligent acts) or agreed to in writing, shall any Contributor be
+      liable to You for damages, including any direct, indirect, special,
+      incidental, or consequential damages of any character arising as a
+      result of this License or out of the use or inability to use the
+      Work (including but not limited to damages for loss of goodwill,
+      work stoppage, computer failure or malfunction, or any and all
+      other commercial damages or losses), even if such Contributor
+      has been advised of the possibility of such damages.
+
+   9. Accepting Warranty or Additional Liability. While redistributing
+      the Work or Derivative Works thereof, You may choose to offer,
+      and charge a fee for, acceptance of support, warranty, indemnity,
+      or other liability obligations and/or rights consistent with this
+      License. However, in accepting such obligations, You may act only
+      on Your own behalf and on Your sole responsibility, not on behalf
+      of any other Contributor, and only if You agree to indemnify,
+      defend, and hold each Contributor harmless for any liability
+      incurred by, or claims asserted against, such Contributor by reason
+      of your accepting any such warranty or additional liability.
+
+   END OF TERMS AND CONDITIONS
+
+   APPENDIX: How to apply the Apache License to your work.
+
+      To apply the Apache License to your work, attach the following
+      boilerplate notice, with the fields enclosed by brackets "[]"
+      replaced with your own identifying information. (Don't include
+      the brackets!)  The text should be enclosed in the appropriate
+      comment syntax for the file format. We also recommend that a
+      file or class name and description of purpose be included on the
+      same "printed page" as the copyright notice for easier
+      identification within third-party archives.
+
+   Copyright 2025 International Digital Economy Academy
+
+   Licensed under the Apache License, Version 2.0 (the "License");
+   you may not use this file except in compliance with the License.
+   You may obtain a copy of the License at
+
+       http://www.apache.org/licenses/LICENSE-2.0
+
+   Unless required by applicable law or agreed to in writing, software
+   distributed under the License is distributed on an "AS IS" BASIS,
+   WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+   See the License for the specific language governing permissions and
+   limitations under the License.
+</pre></body></html>

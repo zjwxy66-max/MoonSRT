@@ -2,13 +2,15 @@
 
 **只改时间码，保留每条对白。** MoonSRT 是用 MoonBit 编写的 SRT 字幕检查与修复工具。它能发现起止倒置、过短、重叠、间隔不足与时间轴越界，保留中文、说话人、多行对白、标签、定位信息、原编号和原换行。修复结果依然是可编辑的 SRT。
 
-[中文示例](examples/dialogue.srt) · [修复副本](examples/repaired.srt) · [验证记录](VALIDATION.md) · [English quick start](#english-quick-start)
+[下载离线网页](https://github.com/zjwxy66-max/MoonSRT/raw/refs/heads/main/dist/MoonSRT-offline.html) · [中文示例](examples/dialogue.srt) · [修复副本](examples/repaired.srt) · [验证记录](VALIDATION.md) · [English quick start](#english-quick-start)
 
 ## 先看再保存
 
-拿到离线单文件 `MoonSRT-offline.html` 后直接双击打开。用源码时可在仓库根目录运行 `node web/build.cjs`，默认生成 `web/MoonSRT-offline.html`。也可用 `node web/build.cjs my-copy.html` 指定输出位置，或通过本地静态服务器访问 `web/index.html`。命令行和 MoonBit 库可以独立使用。
+从上面的链接下载离线单文件 `MoonSRT-offline.html` 后直接双击打开。用源码时可在仓库根目录运行 `node web/build.cjs`，默认生成 `web/MoonSRT-offline.html`。也可用 `node web/build.cjs my-copy.html` 指定输出位置，或通过本地静态服务器访问 `web/index.html`。命令行和 MoonBit 库可以独立使用。
 
-**先试合成样例。** 4 条字幕中有 3 条需要调整。第 007 条交换起止时间，第 008 条为避开前一条整体延后 140 毫秒，第 011 条同时延后并延长。第 012 条保持原样。
+网页支持打开或拖入 5 MB 以内的 UTF-8 文本文件，也能粘贴原文。内置的“发射日记”演示有 5 条字幕。切换“仅看调整”查看原因和时间差，修改参数后从原文重新计算。导出的 JSON 报告不包含对白。手动编辑原文后，换行统一为文件中的首种换行符。仅查看和直接修复会保留混合换行。
+
+**文件样例。** 将 [dialogue.srt](examples/dialogue.srt) 导入网页或用命令行运行。 4 条字幕中有 3 条需要调整。第 007 条交换起止时间，第 008 条为避开前一条整体延后 140 毫秒，第 011 条同时延后并延长。第 012 条保持原样。
 
 |原编号|原区间，毫秒|建议区间，毫秒|原因|
 |---|---|---|---|
@@ -79,7 +81,7 @@ if (plan.ok) console.log(plan.output);
 
 ## English quick start
 
-MoonSRT fixes timing while preserving every character outside timestamp fields. Use the checked-in ES module with Node.js or call the MoonBit library directly. No npm dependencies are required.
+MoonSRT fixes timing while preserving every character outside timestamp fields. [Download the standalone HTML editor](https://github.com/zjwxy66-max/MoonSRT/raw/refs/heads/main/dist/MoonSRT-offline.html) for a private offline preview in Chinese. Use the checked-in ES module with Node.js or call the MoonBit library directly. No npm dependencies are required.
 
 ```sh
 node bin/moonsrt.mjs check examples/dialogue.srt --json
